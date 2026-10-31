@@ -1,0 +1,90 @@
+==================
+Signed binary literal
+==================
+const x = 0sb1110
+
+---
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+==================
+Unsigned binary with unknown bit
+==================
+const x = 0ub?1
+
+---
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+==================
+Reserved question mark in quoted identifier
+==================
+const `foo?` = '?'
+
+---
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (string_literal))))
+
+==================
+Binary literal requires signedness
+:error
+==================
+const x = 0b1100
+
+---
+
+(source_file)
+
+==================
+Question mark is not an expression
+:error
+==================
+const x = ?
+
+---
+
+(source_file)
+
+==================
+Question mark is not a postfix operator
+:error
+==================
+const x = foo?
+
+---
+
+(source_file)
+
+==================
+Question mark is not a condition
+:error
+==================
+if ? { x = 1 }
+
+---
+
+(source_file)
