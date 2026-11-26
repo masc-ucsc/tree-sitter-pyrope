@@ -199,3 +199,44 @@ const x:enum(a, b) = 1
 --------------------------------------------------------------------------------
 
 (ERROR)
+
+================================================================================
+Enum: pub exports an enum declaration
+================================================================================
+
+pub enum MemCmd:U5 = (load = 0, store = 1)
+pub enum State = (Idle, Run)
+enum Local = (a, b)
+
+--------------------------------------------------------------------------------
+
+(description
+  (enum_assignment
+    (pub_modifier)
+    (identifier)
+    (type_cast
+      (uint_type))
+    (tuple
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))))
+  (enum_assignment
+    (pub_modifier)
+    (identifier)
+    (tuple
+      (identifier)
+      (identifier)))
+  (enum_assignment
+    (identifier)
+    (tuple
+      (identifier)
+      (identifier))))

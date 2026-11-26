@@ -387,6 +387,7 @@ module.exports = grammar({
       , 'dot_type_sub'
       , 'array_type'
       , 'function_call_type'
+      , 'generic_type'
       , 'expression_type'
       , 'type'
       , 'typed_identifier'
@@ -984,7 +985,9 @@ module.exports = grammar({
       , field('input', $.arg_list)
     )
     , enum_assignment: $ => seq(
-      'enum'
+      // `pub enum E = …` — exportable enum, same visibility field as `type`.
+      field('pub', optional(alias('pub', $.pub_modifier)))
+      , 'enum'
       , field('name', $.identifier)
       , field('type', optional($.type_cast))
       // The `=` is required: `enum E = (a, b)`, `enum E:U8 = (a, b)`;
@@ -1471,6 +1474,7 @@ module.exports = grammar({
     , _type: $ => prec('type', choice(
       $._primitive_type
       , $.array_type
+      , $.generic_type
       , $.expression_type
       , $._timing_sequence
       , $.lambda_type
@@ -1514,6 +1518,20 @@ module.exports = grammar({
         , alias($._type_name_chain, $.expression_type)
       ))
     ))
+    // A parametric type alias APPLICATION (`Req<32>`, `pkg.Req<W, K=2>`): a (dotted)
+    // type name followed by a generic argument list. The `<` must touch the name,
+    // as for a call-site generic list (a spaced `<` stays a comparison). The list
+    // is the call-site generic_type_list, and its closing `>` is split out of a
+    // glued `>>`/`>=` by the parser (nested applications, `a:Req<W>=0`).
+    , generic_type: $ => prec('generic_type', seq(
+      field('name', choice(
+        alias($._type_name_part, $.expression_type)
+        , $.dot_expression_type
+      ))
+      , '<'
+      , field('generic', $.generic_type_list)
+      , '>'
+    ))
     , _type_name_part: $ => $.identifier
     , _type_name_chain: $ => $.dot_expression_type
     // Type-position calls (`enum(str:String)`, generic instantiation) keep
@@ -1529,6 +1547,7 @@ module.exports = grammar({
         $._primitive_type
         , $.array_type
         , $.lambda
+        , $.generic_type
         , $.expression_type
       )))
     ))

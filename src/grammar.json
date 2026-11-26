@@ -3267,6 +3267,27 @@
       "type": "SEQ",
       "members": [
         {
+          "type": "FIELD",
+          "name": "pub",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "pub"
+                },
+                "named": true,
+                "value": "pub_modifier"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        },
+        {
           "type": "STRING",
           "value": "enum"
         },
@@ -6648,6 +6669,10 @@
           },
           {
             "type": "SYMBOL",
+            "name": "generic_type"
+          },
+          {
+            "type": "SYMBOL",
             "name": "expression_type"
           },
           {
@@ -6808,6 +6833,53 @@
         ]
       }
     },
+    "generic_type": {
+      "type": "PREC",
+      "value": "generic_type",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "name",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_type_name_part"
+                  },
+                  "named": true,
+                  "value": "expression_type"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "dot_expression_type"
+                }
+              ]
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "<"
+          },
+          {
+            "type": "FIELD",
+            "name": "generic",
+            "content": {
+              "type": "SYMBOL",
+              "name": "generic_type_list"
+            }
+          },
+          {
+            "type": "STRING",
+            "value": ">"
+          }
+        ]
+      }
+    },
     "_type_name_part": {
       "type": "SYMBOL",
       "name": "identifier"
@@ -6875,6 +6947,10 @@
                     {
                       "type": "SYMBOL",
                       "name": "lambda"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "generic_type"
                     },
                     {
                       "type": "SYMBOL",
@@ -7733,6 +7809,10 @@
       {
         "type": "STRING",
         "value": "function_call_type"
+      },
+      {
+        "type": "STRING",
+        "value": "generic_type"
       },
       {
         "type": "STRING",

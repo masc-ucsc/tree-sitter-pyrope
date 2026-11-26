@@ -39,6 +39,13 @@ public:
   // differential oracle, which need a complete tree).
   Ast* parse_next();
 
+  // Parse the WHOLE buffer as one type (a type snippet): the entry point for a
+  // front end that synthesizes type text (parametric type alias expansion). The
+  // buffer is typically padded with blanks so the nodes' byte offsets sit in a
+  // range of their own. Trailing tokens are an error. The nodes live in this
+  // parser's arena, so the parser must outlive them.
+  Ast* parse_type_snippet();
+
   // When enabled, parse() prints a one-line phase breakdown to stderr
   // (parse_ast / materialize times + span count). Off by default; the CLI
   // turns it on for `--time`.
@@ -303,6 +310,24 @@ private:
   Ast* parse_match_expression();
   Ast* parse_ref_identifier();
   Ast* try_generic_call(Ast* fn);
+  // `Name<args>` in TYPE position (parametric type alias application); `name` is
+  // the already parsed (dotted) name wrapped in its expression_type.
+  Ast* parse_generic_application(Ast* name, uint32_t start);
+  // Consume the `>` that closes a type-position generic list. The lexer glues
+  // `>>`, `>=` and `>>=`: split the token in place so `Q<T=A<W>>` and
+  // `a:Req<W>=0` close the list and leave the rest.
+  void close_generic_gt();
+  // close_generic_gt splits the lexer's glued `>>`/`>=`/`>>=` token in place;
+  // a speculative parse that backs off (try_generic_call) must put them back.
+  std::vector<std::pair<size_t, Token>> split_undo_;
+  void undo_splits(size_t mark) {
+    while (split_undo_.size() > mark) {
+      auto& [idx, orig] = split_undo_.back();
+      toks_[idx]        = orig;
+      toks_.erase(toks_.begin() + static_cast<std::ptrdiff_t>(idx) + 1);
+      split_undo_.pop_back();
+    }
+  }
   // True when a blank (space, tab, newline, CR, FF, VT) sits right before `t`.
   [[nodiscard]] bool blank_before(const Token& t) const {
     if (t.start_byte == 0) return false;

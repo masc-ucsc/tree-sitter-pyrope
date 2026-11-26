@@ -673,6 +673,12 @@ Ast* Parser::parse_statement() {
         // shape as lambdas/data declares). Any other `pub …` keeps the existing
         // lambda / declaration paths below.
         if (peek(1).is_kw(Keyword::kw_type)) return parse_type_statement();
+        // `pub enum E = (…)` — an exportable enum (same pub_modifier shape).
+        if (peek(1).is_kw(Keyword::kw_enum)) {
+          Ast* e = parse_enum_assignment();
+          expect_semicolon();
+          return e;
+        }
         break;
       case Keyword::kw_impl:  return parse_impl();
       case Keyword::kw_enum: {
@@ -988,8 +994,9 @@ Ast* Parser::parse_impl() {
 
 Ast* Parser::parse_enum_assignment() {
   uint32_t start = cur().start_byte;
-  advance();  // enum
   Ast* en = node(Kind::enum_assignment, start);
+  if (at_kw(Keyword::kw_pub)) en->add(leaf(Kind::pub_modifier), Field::f_pub);  // `pub enum E = …` (exportable)
+  advance();  // enum
   en->add(leaf(Kind::identifier), Field::f_name);
   if (at(Token_kind::colon) || at(Token_kind::coloncolon)) en->add(parse_type_cast(), Field::f_type);
   // The `=` is required (grammar.js `enum_assignment`): `enum E = (a, b)`,
@@ -1754,6 +1761,7 @@ Ast* Parser::parse_postfix_from(Ast* e) {
 
 Ast* Parser::try_generic_call(Ast* fn) {
   size_t save = pos_;
+  const size_t split_mark = split_undo_.size();
   advance();  // '<'
   Bracket_guard _bg(*this);
   // generic_type_list: value (',' value)*, then '>' immediately followed by '('.
@@ -1804,7 +1812,8 @@ Ast* Parser::try_generic_call(Ast* fn) {
     }
   } catch (const Parse_error&) {
     if (committed) throw;
-    pos_ = save;  // orphaned arena nodes are harmless (as on the path below)
+    pos_ = save;
+    undo_splits(split_mark);  // orphaned arena nodes are harmless (as on the path below)
     return nullptr;
   }
   // An empty list (`mk<>(x)`, `mk<,>(x)`) is no generic call (grammar.js
@@ -1820,6 +1829,7 @@ Ast* Parser::try_generic_call(Ast* fn) {
     } catch (const Parse_error&) {
       if (committed) throw;
       pos_ = save;
+    undo_splits(split_mark);
       return nullptr;
     }
     Ast* call = node(Kind::function_call_expression, fn->start_byte);
@@ -1831,7 +1841,8 @@ Ast* Parser::try_generic_call(Ast* fn) {
     finish(call, fn->start_byte);
     return call;
   }
-  pos_ = save;  // not a generic call -> treat '<' as comparison
+  pos_ = save;
+    undo_splits(split_mark);  // not a generic call -> treat '<' as comparison
   return nullptr;
 }
 
@@ -1965,11 +1976,16 @@ Ast* Parser::parse_subexpr(uint32_t lo, uint32_t hi) {
     std::vector<Token> toks;
     size_t             pos;
     int                ebd;
-    explicit State_guard(Parser& pp) : p(pp), toks(std::move(pp.toks_)), pos(pp.pos_), ebd(pp.ebd_) {}
+    std::vector<std::pair<size_t, Token>> undo;
+    explicit State_guard(Parser& pp)
+        : p(pp), toks(std::move(pp.toks_)), pos(pp.pos_), ebd(pp.ebd_), undo(std::move(pp.split_undo_)) {
+      p.split_undo_.clear();
+    }
     ~State_guard() {
-      p.toks_ = std::move(toks);
-      p.pos_  = pos;
-      p.ebd_  = ebd;
+      p.toks_       = std::move(toks);
+      p.pos_        = pos;
+      p.ebd_        = ebd;
+      p.split_undo_ = std::move(undo);
     }
     State_guard(const State_guard&)            = delete;
     State_guard& operator=(const State_guard&) = delete;
@@ -2886,6 +2902,12 @@ Ast* Parser::parse_type() {
       advance();
       et->add(leaf(Kind::identifier), Field::f_item);
     }
+    // `Name<args>`: a parametric type alias application. The `<` must touch the
+    // name (as for a call-site generic list, owner ruling 107).
+    if (at(Token_kind::lt) && !blank_before(cur())) {
+      finish(et, start);
+      return parse_generic_application(et, start);
+    }
     // A `(` that opens a new line starts a new statement (02-basics: a line
     // starting with `(` never continues the previous one): `mut r:Foo` newline
     // `(a)` is a declaration plus a tuple statement, not the type call `Foo(a)`.
@@ -2902,6 +2924,82 @@ Ast* Parser::parse_type() {
     return et;
   }
   error("expected-type", "expected a type");
+}
+
+void Parser::close_generic_gt() {
+  const Token t = cur();
+  Token_kind  rest_kind;
+  if (t.kind == Token_kind::gt) {
+    advance();
+    return;
+  } else if (t.kind == Token_kind::shr) {
+    rest_kind = Token_kind::gt;
+  } else if (t.kind == Token_kind::ge) {
+    rest_kind = Token_kind::assign;
+  } else if (t.kind == Token_kind::assign_sra) {
+    rest_kind = Token_kind::ge;
+  } else {
+    error("expected-gt", "expected '>' to close the generic arguments of a type");
+  }
+  // Split: toks_[pos_] keeps the first '>' and the remainder follows it.
+  Token first        = t;
+  first.kind         = Token_kind::gt;
+  first.end_byte     = t.start_byte + 1;
+  first.text         = std::string_view(buf_.data() + t.start_byte, 1);
+  Token rest         = t;
+  rest.kind          = rest_kind;
+  rest.start_byte    = t.start_byte + 1;
+  rest.text          = std::string_view(buf_.data() + t.start_byte + 1, t.end_byte - t.start_byte - 1);
+  rest.terminator_before = false;
+  split_undo_.emplace_back(pos_, t);
+  toks_[pos_]        = first;
+  toks_.insert(toks_.begin() + static_cast<std::ptrdiff_t>(pos_) + 1, rest);
+  advance();  // the first '>'
+}
+
+// `Name<args>` in type position. The argument list is the call-site generic
+// list (generic_type_list): positional or `Name=value` binds, each a generic
+// ARGUMENT (parse_generic_value: a type, a literal, a name, a dotted field, or a
+// postfix attribute read; an operator expression is parenthesized).
+Ast* Parser::parse_generic_application(Ast* name, uint32_t start) {
+  Ast* gt = node(Kind::generic_type, start);
+  name->field = Field::f_name;
+  gt->add(name);
+  advance();  // '<'
+  Bracket_guard _bg(*this);
+  Ast* list = node(Kind::generic_type_list, cur().start_byte);
+  while (at(Token_kind::comma)) advance();
+  while (!at(Token_kind::gt) && !at(Token_kind::shr) && !at(Token_kind::ge) && !at(Token_kind::assign_sra) && !eof()) {
+    if ((at(Token_kind::ident) || at(Token_kind::type_word)) && peek(1).kind == Token_kind::assign) {
+      uint32_t nstart = cur().start_byte;
+      Ast*     aa     = node(Kind::arg_assignment, nstart);
+      Ast*     nm     = leaf(Kind::identifier);
+      nm->field       = Field::f_lvalue;
+      aa->add(nm);
+      accept(Token_kind::assign);  // '='
+      aa->add(parse_generic_value(), Field::f_rvalue);
+      finish(aa, nstart);
+      list->add(aa, Field::f_item);
+    } else {
+      list->add(parse_generic_value(), Field::f_item);
+    }
+    if (!accept(Token_kind::comma)) break;
+    while (at(Token_kind::comma)) advance();
+  }
+  if (list->kids.empty()) error("expected-type", "expected a generic argument after '<' (a type alias application needs at least one)");
+  finish(list, list->start_byte);
+  gt->add(list, Field::f_generic);
+  close_generic_gt();
+  finish(gt, start);
+  return gt;
+}
+
+Ast* Parser::parse_type_snippet() {
+  pos_ = 0;
+  ebd_ = 1;  // no virtual-semicolon termination inside a snippet
+  Ast* t = parse_type();
+  if (!eof()) error("trailing-tokens", "unexpected tokens after the type");
+  return t;
 }
 
 // A generic ARGUMENT -- a call-site bind (`f<N=…>`, or positional `f<…>`) or a

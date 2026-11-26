@@ -687,11 +687,32 @@ TEST(Parser, TypeWordsAreReserved) {
   EXPECT_EQ(diag_of("const Bool = 1\n").code, "reserved-type-name");
 }
 
+// Mirrors test/corpus/generic_type.txt: a parametric type alias application is a
+// generic argument list glued to a (dotted) type name, in any type position.
+TEST(Parser, TypeAliasApplication) {
+  EXPECT_TRUE(parses("const r:Req<32> = x\n"));
+  EXPECT_TRUE(parses("comb g<W=32>(r:Req<W>, q:pkg.Req<(W*2), K=2>) -> (o:Req<W>) { o = r }\n"));
+  EXPECT_TRUE(parses("mut a:[4]Req<W> = nil\n"));
+  EXPECT_TRUE(parses("reg s:types.Req<C.xLen> = nil\n"));
+  // The closing `>` is split out of a glued `>>`, `>=` or `>>=`.
+  EXPECT_TRUE(parses("mut b:Queue<T=Req<16>> = nil\n"));
+  EXPECT_TRUE(parses("mod m(a:Req<W>=0, b:Q<A<B>>=1) -> (x:U8) { x = 1 }\n"));
+  // A spaced `<` stays a comparison, and a shift is still a shift.
+  EXPECT_TRUE(parses("const c = a < b\n"));
+  EXPECT_TRUE(parses("const d = a<b>>c\n"));
+  EXPECT_FALSE(parses("const r:Req<> = x\n"));
+  EXPECT_FALSE(parses("const r:Req<8 = x\n"));
+}
+
 // Mirrors test/corpus/enum_syntax.txt: an enum declaration requires `=`.
 TEST(Parser, EnumRequiresEquals) {
   EXPECT_TRUE(parses("enum State = (Idle, Run, Done)\nenum Op:U8 = (add = 1, sub = 2)\n"));
   EXPECT_FALSE(parses("enum E:U8 (a, b)\n"));
   EXPECT_FALSE(parses("enum E (a, b)\n"));
+  // `pub enum` exports an enum (same visibility field as `pub type`); `pub` still needs the `=` form.
+  EXPECT_TRUE(parses("pub enum MemCmd:U5 = (load = 0, store = 1)\npub enum State = (Idle, Run)\nenum Local = (a, b)\n"));
+  EXPECT_FALSE(parses("pub enum E (a, b)\n"));
+  EXPECT_FALSE(parses("pub enum E = (a, U8)\n"));
   // The expression form `enum(...)` was removed (spec 2026-09-29 §7).
   for (const char* src : {"const Color = enum(red, green)\n", "type V = enum(a, b)\n", "const x = f(enum(a, b))\n",
                           "mut c:enum(a, b) = 0\n", "const Op = enum(and, or, not)\n", "x = enum(a:U8)\n"}) {

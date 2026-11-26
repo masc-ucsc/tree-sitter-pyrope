@@ -211,6 +211,7 @@ void print_lambda_type(TSNode node, PrpfmtState &st);
 void print_expression_type(TSNode node, PrpfmtState &st);
 void print_dot_expression_type(TSNode node, PrpfmtState &st);
 void print_function_call_type(TSNode node, PrpfmtState &st);
+void print_generic_type(TSNode node, PrpfmtState &st);
 void print_array_type(TSNode node, PrpfmtState &st);
 void print_array_length(TSNode node, PrpfmtState &st);
 void print__primitive_type(TSNode node, PrpfmtState &st);

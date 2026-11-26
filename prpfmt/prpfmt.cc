@@ -3204,6 +3204,10 @@ void print_enum_assignment(TSNode node, PrpfmtState &st) {
     TSSymbol symbol = grammar_symbol_of(child);
 
     switch (symbol) {
+      case anon_sym_pub:  // `pub enum E = …`
+        emit_token(st, "pub");
+        emit_space(st);
+        break;
       case anon_sym_enum:
         emit_token(st, "enum");
         emit_space(st);
@@ -4526,6 +4530,9 @@ void print_expression_type(TSNode node, PrpfmtState &st) {
     case sym_function_call_type:
       print_function_call_type(node, st);
       break;
+    case sym_generic_type:
+      print_generic_type(node, st);
+      break;
     case sym_tuple:
       print_tuple(node, st);
       break;
@@ -4567,6 +4574,34 @@ void print_dot_expression_type(TSNode node, PrpfmtState &st) {
         } else {
           emit_node_text(child, st);
         }
+        break;
+    }
+  }
+  emit_group_end(st);
+}
+
+// `Name<args>` / `pkg.Name<args>`: a parametric type alias application. The `<`
+// touches the name and the list prints like a call-site generic list.
+void print_generic_type(TSNode node, PrpfmtState &st) {
+  uint32_t child_count = ts_node_child_count(node);
+  auto brackets = generic_bracket_comments(node, sym_generic_type_list);
+  emit_group_start(st, false, false);
+  for (uint32_t i = 0; i < child_count; i++) {
+    TSNode child = ts_node_child(node, i);
+    TSSymbol symbol = grammar_symbol_of(child);
+    if (symbol == sym_comment && brackets.inside(i)) continue;  // printed inside `<...>`
+    switch (symbol) {
+      case anon_sym_LT:
+      case anon_sym_GT:
+        break;
+      case sym_generic_type_list:
+        print_list(child, st, ListStyle::Generics, "<", ">", false, false, &brackets.lead, &brackets.tail);
+        break;
+      case sym_comment:
+        print_comment(child, st, false);
+        break;
+      default:
+        print_expression_type(child, st);
         break;
     }
   }
