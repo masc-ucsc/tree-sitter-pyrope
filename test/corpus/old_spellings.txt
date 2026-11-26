@@ -1,0 +1,1012 @@
+================================================================================
+Old spelling: a backticked old spelling is an ordinary name
+================================================================================
+
+const `u8` = 3
+const `bool` = 1
+const x = `s1` + `i32`
+y.`bool` = 1
+const `string` = "a"
+const t = f(`unsigned`=1, `signed`=2, `boolean`=3)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_other_op
+        (op_add))
+      (identifier)))
+  (assignment
+    (dot_expression
+      (identifier)
+      (identifier))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal)))
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal)))
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal)))))))
+
+================================================================================
+Old spelling: words that only look like old spellings are names
+================================================================================
+
+const u = 1
+const s = 2
+const i = 3
+const ux8 = 4
+const u8x = 5
+const bools = 6
+const booleans = 7
+const unsigned_x = 8
+const x_u8 = 9
+const iu8 = 10
+const int = 11
+const I8 = 12
+const u8é = 13
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: old spellings in strings and comments are text
+================================================================================
+
+const x = "u8 bool string s1" // u8 bool i32
+/* unsigned signed boolean */
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal)))
+  (comment)
+  (comment))
+
+================================================================================
+Old spelling: u8 as declared
+================================================================================
+
+const u8 = 3
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: s1 as declared
+================================================================================
+
+const s1 = 3
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: i0 as declared
+================================================================================
+
+mut i0 = 3
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: a long sized word as a declared name
+================================================================================
+
+const s99999 = 3
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: u8 as an operand
+================================================================================
+
+const x = u4 + 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_other_op
+        (op_add))
+      (constant
+        (integer_literal)))))
+
+================================================================================
+Old spelling: i0 as a value
+================================================================================
+
+const x = i0
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (identifier)))
+
+================================================================================
+Old spelling: bool as declared
+================================================================================
+
+const bool = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: boolean as declared
+================================================================================
+
+const boolean = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: unsigned as declared
+================================================================================
+
+mut unsigned = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: signed as declared
+================================================================================
+
+const signed = 2
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: string as declared
+================================================================================
+
+const string = "s"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal))))
+
+================================================================================
+Old spelling: u8 as a type
+================================================================================
+
+const x:u8 = 3
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (expression_type
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: i32 as a type
+================================================================================
+
+const x:i32 = 3
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (expression_type
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: string as a type
+================================================================================
+
+const x:string = "a"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (expression_type
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal))))
+
+================================================================================
+Old spelling: bool as a tuple field type
+================================================================================
+
+const t = (a:bool)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (typed_field
+        (identifier)
+        (type_cast
+          (expression_type
+            (identifier)))))))
+
+================================================================================
+Old spelling: u8 as a cast
+================================================================================
+
+const x = u8(y)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (identifier)))))
+
+================================================================================
+Old spelling: string as a cast
+================================================================================
+
+const x = string(3)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Old spelling: bool as a field
+================================================================================
+
+y.bool = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (dot_expression
+      (identifier)
+      (identifier))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: boolean as a method
+================================================================================
+
+const x = rnd.boolean()
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (dot_expression
+        (identifier)
+        (identifier))
+      (arg_tuple))))
+
+================================================================================
+Old spelling: i32 as a field
+================================================================================
+
+const x = a.i32
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (dot_expression
+      (identifier)
+      (identifier))))
+
+================================================================================
+Old spelling: u0 as a field
+================================================================================
+
+const x = a.u0
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (dot_expression
+      (identifier)
+      (identifier))))
+
+================================================================================
+Old spelling: u8 as a lambda name
+================================================================================
+
+comb u8(a) -> (r) { r = a }
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)))
+      (arg_list
+        (typed_identifier
+          (identifier))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier)))))
+
+================================================================================
+Old spelling: s20 as a parameter
+================================================================================
+
+comb f(s20:U8) -> (r) { r = 1 }
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Old spelling: u8 as a tuple field
+================================================================================
+
+const t = (u8 = 1, b = 2)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Old spelling: u8 as a declared tuple field
+================================================================================
+
+const t = (mut u8 = 1)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (var_or_let_or_reg
+          (mut_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Old spelling: i32 as an argument name
+================================================================================
+
+f(i32 = 1)
+
+--------------------------------------------------------------------------------
+
+(description
+  (function_call_expression
+    (identifier)
+    (arg_tuple
+      (arg_assignment
+        (identifier)
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Old spelling: bool as an argument value
+================================================================================
+
+const x = f(a=bool)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Old spelling: bool as an enum name
+================================================================================
+
+enum bool = (a, b)
+
+--------------------------------------------------------------------------------
+
+(description
+  (enum_assignment
+    (identifier)
+    (tuple
+      (identifier)
+      (identifier))))
+
+================================================================================
+Old spelling: u8 as an enum member
+================================================================================
+
+enum E = (u8, b)
+
+--------------------------------------------------------------------------------
+
+(description
+  (enum_assignment
+    (identifier)
+    (tuple
+      (identifier)
+      (identifier))))
+
+================================================================================
+Old spelling: s1 as a register
+================================================================================
+
+reg s1:U32 = 0
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (reg_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: u4 as a loop variable
+================================================================================
+
+for u4 in 0..<3 { }
+
+--------------------------------------------------------------------------------
+
+(description
+  (for_statement
+    (typed_identifier
+      (identifier))
+    (expression_item
+      (constant
+        (integer_literal))
+      (binary_other_op
+        (op_range_exclusive))
+      (constant
+        (integer_literal)))
+    (scope_statement)))
+
+================================================================================
+Old spelling: u8 as an attribute read
+================================================================================
+
+const x = y.[u8]
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (attribute_read
+      (identifier)
+      (attribute_list
+        (identifier)))))
+
+================================================================================
+Old spelling: u8 as an attribute name
+================================================================================
+
+reg r::[u8=1] = 0
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (reg_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (attribute_sq
+          (attribute_assignment
+            (identifier)
+            (constant
+              (integer_literal))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Old spelling: u8 as a type name
+================================================================================
+
+type u8 = U8
+
+--------------------------------------------------------------------------------
+
+(description
+  (type_statement
+    (identifier)
+    (uint_type)))
+
+================================================================================
+Old spelling: s1 as an import alias
+================================================================================
+
+import foo as s1
+
+--------------------------------------------------------------------------------
+
+(description
+  (import_statement
+    (identifier)
+    (identifier)))
+
+================================================================================
+Old spelling: bool as a does operand
+================================================================================
+
+const x = y does bool
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_does))
+      (identifier))))
+
+================================================================================
+Old spelling: u8 as a destructuring slot
+================================================================================
+
+const (u8, b) = f()
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (lvalue_list
+      (lvalue_item
+        (typed_identifier
+          (identifier)))
+      (lvalue_item
+        (typed_identifier
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple))))
+
+================================================================================
+Old spelling: u8 as a generic parameter
+================================================================================
+
+comb f<u8>(a) -> (r) { r = a }
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (typed_identifier_list
+        (typed_identifier
+          (identifier)))
+      (arg_list
+        (typed_identifier
+          (identifier)))
+      (arg_list
+        (typed_identifier
+          (identifier))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier)))))
+
+================================================================================
+Old spelling: u8 as a test name
+================================================================================
+
+test u8 { }
+
+--------------------------------------------------------------------------------
+
+(description
+  (test_statement
+    (test_name
+      (identifier))
+    (scope_statement)))

@@ -1,0 +1,1321 @@
+================================================================================
+Newline: a line starting with ( after a typed declaration is a new statement
+================================================================================
+
+mut r = 0
+mut x:U8
+(r, x) = (1, 2)
+reg y:[2]U8
+(r, y) = (1, 2)
+mut z:MyT
+(r, z) = (1, 2)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (declaration_statement
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type))))
+  (assignment
+    (lvalue_list
+      (lvalue_item
+        (typed_identifier
+          (identifier)))
+      (lvalue_item
+        (typed_identifier
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (tuple
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))))
+  (declaration_statement
+    (var_or_let_or_reg
+      (reg_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (array_type
+          (array_length
+            (constant
+              (integer_literal)))
+          (uint_type)))))
+  (assignment
+    (lvalue_list
+      (lvalue_item
+        (typed_identifier
+          (identifier)))
+      (lvalue_item
+        (typed_identifier
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (tuple
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))))
+  (declaration_statement
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (expression_type
+          (identifier)))))
+  (assignment
+    (lvalue_list
+      (lvalue_item
+        (typed_identifier
+          (identifier)))
+      (lvalue_item
+        (typed_identifier
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (tuple
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal)))))
+
+================================================================================
+Newline: a type constraint and a type call stay on the type's line
+================================================================================
+
+mut x:Unsigned(bits=4) = 0
+mut y:MyT(3) = 1
+mut z:Signed /* c */ (bits=3) = 0
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type
+          (tuple
+            (assignment
+              (identifier)
+              (assignment_operator
+                (assign))
+              (constant
+                (integer_literal)))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (expression_type
+          (function_call_type
+            (identifier)
+            (tuple
+              (constant
+                (integer_literal)))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (sint_type
+          (comment)
+          (tuple
+            (assignment
+              (identifier)
+              (assignment_operator
+                (assign))
+              (constant
+                (integer_literal)))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Newline: a type constraint on the next line is an error
+:error
+================================================================================
+
+mut d:Unsigned
+(bits=4) = 0
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Newline: a keyword-less typed target also ends its type at a ( line
+:error
+================================================================================
+
+x:U8
+(r, x) = (1, 2)
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Newline: an init-clause declaration ends its type at a ( line
+:error
+================================================================================
+
+if mut x:Unsigned
+(bits=3) = 1; x == 1 { }
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Newline: inside brackets a ( line continues the type
+================================================================================
+
+const t = (a:Unsigned
+  (bits=3) = 1)
+comb f(a:Foo
+(b)) { }
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type
+              (tuple
+                (assignment
+                  (identifier)
+                  (assignment_operator
+                    (assign))
+                  (constant
+                    (integer_literal)))))))
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))))
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (expression_type
+              (function_call_type
+                (identifier)
+                (tuple
+                  (identifier))))))))
+    (scope_statement)))
+
+================================================================================
+Lambda: the body after a blank line belongs to the lambda
+================================================================================
+
+const q = 1
+
+comb b() -> (c) { c = 1 }
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list)
+      (arg_list
+        (typed_identifier
+          (identifier))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Lambda: an Allman body on the next line belongs to the lambda
+================================================================================
+
+comb b() -> (c)
+{
+  c = 1
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list)
+      (arg_list
+        (typed_identifier
+          (identifier))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Semicolon: a run of semicolons inside a block
+================================================================================
+
+comb f(a:U8) -> (r:U9) {
+  ;
+  mut t:U9 = a;;
+  t = t + 1;
+  ;
+  r = t
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (assignment
+        (var_or_let_or_reg
+          (mut_decl))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))
+        (assignment_operator
+          (assign))
+        (identifier))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (expression_item
+          (identifier)
+          (binary_other_op
+            (op_add))
+          (constant
+            (integer_literal))))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier)))))
+
+================================================================================
+Semicolon: semicolons may lead the file
+================================================================================
+
+;
+;; const a = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Semicolon: a file of only semicolons
+================================================================================
+
+;;
+
+--------------------------------------------------------------------------------
+
+(description)
+
+================================================================================
+String escape: the largest code point
+================================================================================
+
+const a = "\u{10FFFF}\u{0FFFFF}\u{FFFFF}"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal))))
+
+================================================================================
+String escape: a code point above 10FFFF is an error
+:error
+================================================================================
+
+const s = "\u{110000}"
+
+--------------------------------------------------------------------------------
+
+================================================================================
+String escape: a code point above 10FFFF in a backticked name is an error
+:error
+================================================================================
+
+const `a\u{200000}` = 1
+
+--------------------------------------------------------------------------------
+
+================================================================================
+String escape: a surrogate is no code point
+:error
+================================================================================
+
+const s = "\u{D800}"
+
+--------------------------------------------------------------------------------
+
+================================================================================
+String escape: a surrogate with leading zeros is no code point
+:error
+================================================================================
+
+const s = "\u{00DFFF}"
+
+--------------------------------------------------------------------------------
+
+================================================================================
+String escape: the code points around the surrogates
+================================================================================
+
+const s = "\u{D7FF}\u{E000}\u{0FFFF}\u{010000}"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal))))
+
+================================================================================
+String escape: \x takes at most 7F
+:error
+================================================================================
+
+const s = "\x80"
+
+--------------------------------------------------------------------------------
+
+================================================================================
+String escape: \x takes at most 7F in a backticked name
+:error
+================================================================================
+
+const `a\xFF` = 1
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Match: an empty match is an error
+:error
+================================================================================
+
+x = match y { }
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Match: an else-only match is an error
+:error
+================================================================================
+
+x = match y { else { 1 } }
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Match: else is no arm name
+:error
+================================================================================
+
+x = match y { else == 1 { 2 } }
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Generic value: a parenthesized negative value
+================================================================================
+
+const q = f<N=(-3)>(y=1)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (generic_type_list
+        (arg_assignment
+          (identifier)
+          (expression_type
+            (tuple
+              (constant
+                (integer_literal))))))
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal)))))))
+
+================================================================================
+Generic value: a bare negative value and default
+================================================================================
+
+const q = f<N=-3>(y=1)
+comb g<N=-1>(a) -> (b) { b = a }
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (generic_type_list
+        (arg_assignment
+          (identifier)
+          (expression_type
+            (constant
+              (integer_literal)))))
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal))))))
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (typed_identifier_list
+        (typed_identifier
+          (identifier)
+          (expression_type
+            (constant
+              (integer_literal)))))
+      (arg_list
+        (typed_identifier
+          (identifier)))
+      (arg_list
+        (typed_identifier
+          (identifier))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier)))))
+
+================================================================================
+Generic value: the sign of a negative value is glued to its digits
+:error
+================================================================================
+
+const q = f<N=- 3>(y=1)
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Type: a negative constant is no type
+:error
+================================================================================
+
+mut x:-3 = 1
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Nil: nil is a value, and a backticked nil is a name
+================================================================================
+
+reg r:U8 = nil
+x = nil
+const `nil` = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (reg_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (identifier))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (identifier))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Nil: nil can not be declared
+:error
+================================================================================
+
+const nil = 1
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Nil: nil can not be a parameter
+:error
+================================================================================
+
+comb f(nil) -> (o) { o = 1 }
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Nil: nil can not be a loop variable
+:error
+================================================================================
+
+for nil in 0..<2 { }
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Nil: nil can not be a destructuring target
+:error
+================================================================================
+
+const (nil, b) = (1, 2)
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Tick: a tick takes a count and a body
+================================================================================
+
+test t {
+  tick 4 {
+    step
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (test_statement
+    (test_name
+      (identifier))
+    (scope_statement
+      (tick_statement
+        (constant
+          (integer_literal))
+        (scope_statement
+          (step_statement))))))
+
+================================================================================
+Tick: the count is mandatory
+:error
+================================================================================
+
+test t {
+  tick {
+    step
+  }
+}
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Tick: the clocks clause is gone
+:error
+================================================================================
+
+test t {
+  tick 4 clocks=(clk=1) {
+    step
+  }
+}
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Tick: the resets clause is gone
+:error
+================================================================================
+
+test t {
+  tick 4 resets=(rst=1) {
+    step
+  }
+}
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Newline: a ( line never continues an if condition
+:error
+================================================================================
+
+if rose
+(x=dut.ack) { }
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Newline: a [ line never continues a while condition
+:error
+================================================================================
+
+while a
+[0] { }
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Newline: a ( line never continues a for iterable
+:error
+================================================================================
+
+for x in a
+(b) { }
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Newline: a ( line never continues a match arm
+:error
+================================================================================
+
+x = match y { == z
+(2) { 3 } else { 4 } }
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Newline: an if header ends at a ( line inside brackets too
+:error
+================================================================================
+
+x = f(y=if a
+(b) { 1 } else { 2 })
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Newline: inside brackets a ( line continues an expression
+================================================================================
+
+x = f(a
+(b))
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (function_call_expression
+          (identifier)
+          (arg_tuple
+            (identifier)))))))
+
+================================================================================
+Lambda: a { after the signature is always the body
+:error
+================================================================================
+
+if mod f() -> (g) { g = 1 }
+x = 1
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Declaration: a list without = declares plain names
+================================================================================
+
+mut (a@[1], b:U8, c::[comptime])
+
+--------------------------------------------------------------------------------
+
+(description
+  (declaration_statement
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier_list
+      (typed_identifier
+        (identifier)
+        (timing_slot
+          (constant
+            (integer_literal))))
+      (typed_identifier
+        (identifier)
+        (type_cast
+          (uint_type)))
+      (typed_identifier
+        (identifier)
+        (type_cast
+          (attribute_sq
+            (identifier)))))))
+
+================================================================================
+Declaration: a list without = takes no field
+:error
+================================================================================
+
+const (a.b, c)
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Declaration: a list without = takes no rename slot
+:error
+================================================================================
+
+const (y = r.a)
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Field word: a storage word after fluid names the field
+================================================================================
+
+const v = (fluid mut = 2, fluid const:U8 = 3)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (var_or_let_or_reg
+          (fluid_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (var_or_let_or_reg
+          (fluid_decl))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Generic call: a typed tuple after a generic list is a comparison operand
+================================================================================
+
+x = a < b > (c:d)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_lt))
+      (identifier)
+      (binary_compare_op
+        (op_gt))
+      (tuple
+        (typed_field
+          (identifier)
+          (type_cast
+            (expression_type
+              (identifier))))))))
+
+================================================================================
+Semicolon: runs of semicolons in a header
+================================================================================
+
+if a = 1;; b = 2; c { }
+if x; { }
+while mut i = 0;; i < 3;; { i += 1 }
+loop a = 1;; { }
+y = match a;; { == 1 { 2 } }
+
+--------------------------------------------------------------------------------
+
+(description
+  (if_expression
+    (stmt_list
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))
+    (identifier)
+    (scope_statement))
+  (if_expression
+    (identifier)
+    (scope_statement))
+  (while_statement
+    (stmt_list
+      (assignment
+        (var_or_let_or_reg
+          (mut_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_lt))
+      (constant
+        (integer_literal)))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign_add))
+        (constant
+          (integer_literal)))))
+  (loop_statement
+    (stmt_list
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))
+    (scope_statement))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (match_expression
+      (identifier)
+      (constant
+        (integer_literal))
+      (scope_statement
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Tick and step: no field name after a dot
+:error
+================================================================================
+
+x.step = 1
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Tick and step: no tuple field name
+:error
+================================================================================
+
+mut x = (mut tick = 3)
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Tick and step: no lambda name
+:error
+================================================================================
+
+comb step(k) -> (r) { r = k }
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Tick and step: no named argument
+:error
+================================================================================
+
+y = f(step=1)
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Tick and step: no method name
+:error
+================================================================================
+
+y = k.step()
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Tick and step: backticked they are names everywhere
+================================================================================
+
+mut x = (mut `step` = 0, mut `tick` = 3)
+x.`step` = 1
+comb `step`(k) -> (r) { r = k }
+y = f(`step`=1)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (var_or_let_or_reg
+          (mut_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (var_or_let_or_reg
+          (mut_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))))
+  (assignment
+    (dot_expression
+      (identifier)
+      (identifier))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)))
+      (arg_list
+        (typed_identifier
+          (identifier))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal)))))))
+
+================================================================================
+Number: every sign letter takes every radix letter
+================================================================================
+
+const a = (0ub101, 0uo17, 0ud12, 0ux1F, 0sb101, 0so17, 0sd12, 0sx1F, 0x1F, 0o17, 0d12, -0sx1F)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal)))))
+
+================================================================================
+Number: a sign letter needs a radix letter
+:error
+================================================================================
+
+const a = 0s12
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Number: an unsigned sign letter needs a radix letter
+:error
+================================================================================
+
+const a = 0u12
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Type: the = is mandatory
+:error
+================================================================================
+
+type Pt (x:S8, y:S8)
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Space: a no-break space separates nothing
+:error
+================================================================================
+
+const a = 1
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Space: a byte order mark at the start is an error
+:error
+================================================================================
+
+﻿const a = 1
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Generic call: a spaced < is always a comparison
+================================================================================
+
+r = a < b > (c)
+s = f  <T>(x)
+t = a
+  < b
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_lt))
+      (identifier)
+      (binary_compare_op
+        (op_gt))
+      (tuple
+        (identifier))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_lt))
+      (identifier)
+      (binary_compare_op
+        (op_gt))
+      (tuple
+        (identifier))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_lt))
+      (identifier))))
+
+================================================================================
+Generic call: the < glued to the callee opens the generic list
+================================================================================
+
+r = h(x=a<b, y=c>(d + 1))
+s = f /* c */<T>(x)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (function_call_expression
+            (identifier)
+            (generic_type_list
+              (expression_type
+                (identifier))
+              (arg_assignment
+                (identifier)
+                (expression_type
+                  (identifier))))
+            (arg_tuple
+              (expression_item
+                (identifier)
+                (binary_other_op
+                  (op_add))
+                (constant
+                  (integer_literal)))))))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (comment)
+      (generic_type_list
+        (expression_type
+          (identifier)))
+      (arg_tuple
+        (identifier)))))
+
+================================================================================
+Generic call: a generic list after a blank is an error
+:error
+================================================================================
+
+r = f <N=3>(x)
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Generic call: a generic list on the next line is an error
+:error
+================================================================================
+
+r = f
+  <N=3>(x)
+
+--------------------------------------------------------------------------------

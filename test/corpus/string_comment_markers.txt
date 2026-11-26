@@ -1,0 +1,374 @@
+================================================================================
+String: a block-comment opener inside a double-quoted string is text
+================================================================================
+
+s = "/* a"
+r = a /* c */
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (identifier))
+  (comment))
+
+================================================================================
+String: a line-comment opener inside a double-quoted string is text
+================================================================================
+
+s = "http://x"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal))))
+
+================================================================================
+String: leading and trailing spaces stay inside the string
+================================================================================
+
+s = "  a /* b */ c  "
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal))))
+
+================================================================================
+String: a line-comment opener right after the opening quote is text
+================================================================================
+
+s = "//x"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal))))
+
+================================================================================
+String: an unterminated block-comment opener is text
+================================================================================
+
+s = "/*x"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal))))
+
+================================================================================
+String: a whole block comment inside a string is text, not a comment node
+================================================================================
+
+s = "/* a */"
+t = "a/* b */c"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal))))
+
+================================================================================
+String: a line-comment opener after an interpolation hole is text
+================================================================================
+
+s = "x{a}//c"
+t = "a{b}// c"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (identifier))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (identifier)))))
+
+================================================================================
+String: a block comment inside an interpolation hole is a comment
+================================================================================
+
+s = "x{a /* c */}y"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (identifier)
+        (comment)))))
+
+================================================================================
+String: a line-comment opener after an escaped quote is text
+================================================================================
+
+s = "\"//"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal))))
+
+================================================================================
+String: a line-comment opener in a single-quoted string is text
+================================================================================
+
+s = '//x'
+t = 'http://x.y/z'
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (string_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (string_literal))))
+
+================================================================================
+String: a real comment right after a string on the same line
+================================================================================
+
+s = "ab" // real
+t = "/*" /* real */
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal)))
+  (comment)
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal)))
+  (comment))
+
+================================================================================
+String: a URL before an interpolation hole
+================================================================================
+
+s = "http://x {a}"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (identifier)))))
+
+================================================================================
+String: a line-comment opener in a call argument string
+================================================================================
+
+puts("a // b")
+
+--------------------------------------------------------------------------------
+
+(description
+  (function_call_expression
+    (identifier)
+    (arg_tuple
+      (constant
+        (interpolated_string_literal)))))
+
+================================================================================
+String: comment openers in a nested string inside a hole are text
+================================================================================
+
+s = "{f("//")}" // c
+u = "{ "/*" }"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (function_call_expression
+          (identifier)
+          (arg_tuple
+            (constant
+              (interpolated_string_literal)))))))
+  (comment)
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (constant
+          (interpolated_string_literal))))))
+
+================================================================================
+String: a block comment holding a closing brace inside a hole
+================================================================================
+
+s = "x{a /* } */ + 1}y"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (expression_item
+          (identifier)
+          (comment)
+          (binary_other_op
+            (op_add))
+          (constant
+            (integer_literal)))))))
+
+================================================================================
+String: a closing brace in a comment or nested string inside a hole does not close it
+================================================================================
+
+s = "x{a /* /* } */ } */ + 1}y"
+t = "x{a // }
+ + 1}y"
+u = "x{f("}}") + 1}y"
+v = "x{f('}') + 1}y"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (expression_item
+          (identifier)
+          (comment)
+          (binary_other_op
+            (op_add))
+          (constant
+            (integer_literal))))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (expression_item
+          (identifier)
+          (comment)
+          (binary_other_op
+            (op_add))
+          (constant
+            (integer_literal))))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (expression_item
+          (function_call_expression
+            (identifier)
+            (arg_tuple
+              (constant
+                (interpolated_string_literal))))
+          (binary_other_op
+            (op_add))
+          (constant
+            (integer_literal))))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (expression_item
+          (function_call_expression
+            (identifier)
+            (arg_tuple
+              (constant
+                (string_literal))))
+          (binary_other_op
+            (op_add))
+          (constant
+            (integer_literal)))))))

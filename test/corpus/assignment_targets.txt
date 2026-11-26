@@ -1,0 +1,715 @@
+================================================================================
+Assignment target: names, fields, selectors and bit-selects
+================================================================================
+
+a = 1
+a.b = 1
+a[0] = 1
+a#[0] = 1
+a.b[1]#[2] = 3
+a:U8 = 3
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (dot_expression
+      (identifier)
+      (identifier))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (member_selection
+      (identifier)
+      (select
+        (constant
+          (integer_literal))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (bit_selection
+      (identifier)
+      (select
+        (constant
+          (integer_literal))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (bit_selection
+      (member_selection
+        (dot_expression
+          (identifier)
+          (identifier))
+        (select
+          (constant
+            (integer_literal))))
+      (select
+        (constant
+          (integer_literal))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Assignment target: destructuring is a statement
+================================================================================
+
+(a, b) = f()
+mut (c, d) = f()
+(e, x = y.z) = f()
+(x = dox.b, y = dox.c) = dox(a=3)
+(v = deep.payload.inner.value) = deep(a=3)
+const (a = f.xx, b = f.yy) = f()
+const (p1, p2) = two(a=1)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (lvalue_list
+      (lvalue_item
+        (typed_identifier
+          (identifier)))
+      (lvalue_item
+        (typed_identifier
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (lvalue_list
+      (lvalue_item
+        (typed_identifier
+          (identifier)))
+      (lvalue_item
+        (typed_identifier
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple)))
+  (assignment
+    (lvalue_list
+      (lvalue_item
+        (typed_identifier
+          (identifier)))
+      (lvalue_item
+        (named_lvalue
+          (identifier)
+          (dot_expression
+            (identifier)
+            (identifier)))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple)))
+  (assignment
+    (lvalue_list
+      (lvalue_item
+        (named_lvalue
+          (identifier)
+          (dot_expression
+            (identifier)
+            (identifier))))
+      (lvalue_item
+        (named_lvalue
+          (identifier)
+          (dot_expression
+            (identifier)
+            (identifier)))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal))))))
+  (assignment
+    (lvalue_list
+      (lvalue_item
+        (named_lvalue
+          (identifier)
+          (dot_expression
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal))))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (lvalue_list
+      (lvalue_item
+        (named_lvalue
+          (identifier)
+          (dot_expression
+            (identifier)
+            (identifier))))
+      (lvalue_item
+        (named_lvalue
+          (identifier)
+          (dot_expression
+            (identifier)
+            (identifier)))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (lvalue_list
+      (lvalue_item
+        (typed_identifier
+          (identifier)))
+      (lvalue_item
+        (typed_identifier
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal)))))))
+
+================================================================================
+Assignment target: a named tuple field or argument may be a dotted name
+================================================================================
+
+const t = (a = 1, b.c = 2)
+const u = f(a = 1, b.c = 2)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (dot_expression
+          (identifier)
+          (identifier))
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal)))
+        (arg_assignment
+          (dot_expression
+            (identifier)
+            (identifier))
+          (constant
+            (integer_literal)))))))
+
+================================================================================
+Assignment target: a call is not assignable
+:error
+================================================================================
+
+f(x) = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: an operator expression is not assignable
+:error
+================================================================================
+
+a + b = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a literal is not assignable
+:error
+================================================================================
+
+(1) = 2
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a call inside a destructuring list
+:error
+================================================================================
+
+(a, f(x)) = g()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a nested destructuring list
+:error
+================================================================================
+
+((a, b), c) = g()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: an array literal is not a destructuring list
+:error
+================================================================================
+
+[a, b] = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a call is not a tuple field name
+:error
+================================================================================
+
+const q = (f(x)=1)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a destructuring assignment inside a tuple
+:error
+================================================================================
+
+const q = ((a, b) = g())
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a selector is not an argument name
+:error
+================================================================================
+
+f(a[0] = 3)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: an if condition is not an assignment
+:error
+================================================================================
+
+if a = 1 { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a declaration without = names a plain variable
+:error
+================================================================================
+
+mut a.b
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a rename path may end in a keyword field
+================================================================================
+
+(x = r.if, b) = f()
+const (y = r.type) = f()
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (lvalue_list
+      (lvalue_item
+        (named_lvalue
+          (identifier)
+          (dot_expression
+            (identifier)
+            (identifier))))
+      (lvalue_item
+        (typed_identifier
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (lvalue_list
+      (lvalue_item
+        (named_lvalue
+          (identifier)
+          (dot_expression
+            (identifier)
+            (identifier)))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple))))
+
+================================================================================
+Assignment target: a field is not a destructuring slot
+:error
+================================================================================
+
+(a.b, c[1]) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a dotted name is not a destructuring slot
+:error
+================================================================================
+
+(a.b, c) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a selector is not a destructuring slot
+:error
+================================================================================
+
+(a, c[1]) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a bit-select is not a destructuring slot
+:error
+================================================================================
+
+(a, c#[0]) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a destructuring declaration slot is a name
+:error
+================================================================================
+
+const (a.b, c) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a destructuring slot carries no type
+:error
+================================================================================
+
+const (a:U32, b) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: typed destructuring slots are an error
+:error
+================================================================================
+
+const (lo:U4, hi:U4) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a destructuring assignment slot carries no type
+:error
+================================================================================
+
+(a:U8, b) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a rename slot local carries no type
+:error
+================================================================================
+
+(g = h:U8, k) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a rename path is a name path, not a call
+:error
+================================================================================
+
+(x = f(a).b) = g()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a rename path is a name path, not a selector
+:error
+================================================================================
+
+(x = b[1]) = g()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a literal is not a destructuring slot
+:error
+================================================================================
+
+(a, 1) = g()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: destructuring takes =, not a compound operator
+:error
+================================================================================
+
+(a, b) += f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a declared destructuring takes =, not a compound operator
+:error
+================================================================================
+
+mut (a, b) += f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: destructuring in an if init clause
+:error
+================================================================================
+
+if (a, b) = f(); a { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: destructuring in a while init clause
+:error
+================================================================================
+
+while (a, b) = f(); a { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: destructuring in a match init clause
+:error
+================================================================================
+
+match (a, b) = f(); a { == 1 { } }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: destructuring in a call argument
+:error
+================================================================================
+
+const q = f((a, b) = g())
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a field of a call is not assignable
+:error
+================================================================================
+
+f(x).a = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a field of an operator expression is not assignable
+:error
+================================================================================
+
+(a+b).c = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a field of a parenthesized name is not assignable
+:error
+================================================================================
+
+(a).b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a selector of a call is not assignable
+:error
+================================================================================
+
+f(x)[0] = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a bit-select of a call is not assignable
+:error
+================================================================================
+
+f(x)#[0] = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a bit-select of a conversion is not assignable
+:error
+================================================================================
+
+U8(x)#[0] = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a field of a literal is not assignable
+:error
+================================================================================
+
+1.a = 2
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Assignment target: a call with a field is not a tuple field name
+:error
+================================================================================
+
+const q = (a.b(1) = 3)
+
+--------------------------------------------------------------------------------
+
+(ERROR)

@@ -1,0 +1,196 @@
+================================================================================
+Comment: a nested block comment is one node
+================================================================================
+
+/* a /* b */ c */
+
+--------------------------------------------------------------------------------
+
+(description
+  (comment))
+
+================================================================================
+Comment: nested block comment between statements
+================================================================================
+
+a = 1
+/* x /* y */
+   z */
+b = 2
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (comment)
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Comment: nested block comment trailing a statement
+================================================================================
+
+a = 1 /* x /* y */ z */
+b = 2
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (comment)
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Comment: nested block comment inside an expression
+================================================================================
+
+a = 1 /* x /* y */ z */ + 2
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (constant
+        (integer_literal))
+      (comment)
+      (binary_other_op
+        (op_add))
+      (constant
+        (integer_literal)))))
+
+================================================================================
+Comment: nested block comment before an operator continuation line
+================================================================================
+
+a = 1
+/* x /* y */ z */ + 2
+b = 3
+  /* p /* q */ */
+  or true
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (constant
+        (integer_literal))
+      (comment)
+      (binary_other_op
+        (op_add))
+      (constant
+        (integer_literal))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (constant
+        (integer_literal))
+      (comment)
+      (binary_logical_op
+        (op_log_or))
+      (constant
+        (bool_literal)))))
+
+================================================================================
+Comment: an inner close does not end a nested comment before a newline
+================================================================================
+
+a = 1 /* x /* y */
+  + 5 */ + 2
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (constant
+        (integer_literal))
+      (comment)
+      (binary_other_op
+        (op_add))
+      (constant
+        (integer_literal)))))
+
+================================================================================
+Comment: nested block comment inside a string interpolation
+================================================================================
+
+s = "v={ /* a /* b */ */ x }"
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal
+        (comment)
+        (identifier)))))
+
+================================================================================
+Comment: unterminated nested block comment is an error
+:error
+================================================================================
+
+a = 1 /* x /* y */
+b = 2
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Comment: unterminated block comment is an error
+:error
+================================================================================
+
+a = 1
+/* x
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Comment: extra close after a nested comment is an error
+:error
+================================================================================
+
+a = 1 /* x */ */
+
+--------------------------------------------------------------------------------
+
+

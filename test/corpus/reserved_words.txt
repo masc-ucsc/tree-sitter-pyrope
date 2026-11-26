@@ -1,0 +1,975 @@
+================================================================================
+Reserved word: can not be bound as a declared variable
+:error
+================================================================================
+
+mut if = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a typed declaration
+:error
+================================================================================
+
+const in:U8 = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a bare declaration
+:error
+================================================================================
+
+reg else
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a declaration list
+:error
+================================================================================
+
+mut (a, for)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a destructuring declaration
+:error
+================================================================================
+
+const (if, b) = (1, 2)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a destructuring declaration of a declaration keyword
+:error
+================================================================================
+
+const (mut, b) = (1, 2)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a destructuring declaration's local
+:error
+================================================================================
+
+const (if = a) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a parameter
+:error
+================================================================================
+
+mod f(in:U8) -> (o:U8) { o = 1 }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as an output
+:error
+================================================================================
+
+comb f(a:U8) -> (else:U8) { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a single named output
+:error
+================================================================================
+
+comb f(a:U8) -> in:U8 { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a generic parameter
+:error
+================================================================================
+
+comb f<if>(a:U8) -> (o:U8) { o = a }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a loop induction variable
+:error
+================================================================================
+
+for import in 0..<3 { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a loop index list
+:error
+================================================================================
+
+for (i, match) in x { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as an init-clause declaration
+:error
+================================================================================
+
+while mut unique = 0; x { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as an init-clause declaration of else
+:error
+================================================================================
+
+if const else = 1; x { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be bound as a test parameter
+:error
+================================================================================
+
+test t(in:U8 = 1) { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: a backticked keyword is an ordinary name
+================================================================================
+
+mut `if` = 1
+mod f(`in`:U8) -> (`else`:U8) { `else` = `in` }
+for `import` in 0..<3 { }
+const (`mut`, b) = (1, 2)
+while mut `unique` = 0; `unique` != 3 { `unique` += 1 }
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (lambda
+    (mod_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))))
+  (for_statement
+    (typed_identifier
+      (identifier))
+    (expression_item
+      (constant
+        (integer_literal))
+      (binary_other_op
+        (op_range_exclusive))
+      (constant
+        (integer_literal)))
+    (scope_statement))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (lvalue_list
+      (lvalue_item
+        (typed_identifier
+          (identifier)))
+      (lvalue_item
+        (typed_identifier
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (tuple
+      (constant
+        (integer_literal))
+      (constant
+        (integer_literal))))
+  (while_statement
+    (stmt_list
+      (assignment
+        (var_or_let_or_reg
+          (mut_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_ne))
+      (constant
+        (integer_literal)))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign_add))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Reserved word: if is not an assignment target
+:error
+================================================================================
+
+if = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: unique is not a value
+:error
+================================================================================
+
+const y = 1 + unique
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: pub is not a value
+:error
+================================================================================
+
+mut dut = pub
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: fluid is not a value
+:error
+================================================================================
+
+const y = fluid.x
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: true is not an assignment target
+:error
+================================================================================
+
+true = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: true is not a destructuring target
+:error
+================================================================================
+
+(true, b) = (1, 2)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: const is not a destructuring target
+:error
+================================================================================
+
+(const, b) = (1, 2)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: a keyword field is not a destructuring target
+:error
+================================================================================
+
+(in:U8, b) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: a literal is not a ref target
+:error
+================================================================================
+
+x = ref true
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: pub is not a type
+:error
+================================================================================
+
+mut x:pub = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: pub alone declares nothing
+:error
+================================================================================
+
+pub x = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: a keyword before = names a tuple field
+================================================================================
+
+const t = (if = 1, unique = 2, match = 3, true = 4, pub = 5)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Reserved word: a keyword before = names an argument
+================================================================================
+
+const y = f(pub = 1, fluid=2, in=3)
+const lhs2 = __sum(as=(v1, v2))
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal)))
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal)))
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal))))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (tuple
+            (identifier)
+            (identifier)))))))
+
+================================================================================
+Reserved word: a keyword names a declared tuple field
+================================================================================
+
+mut m = (const if = 1, const type = 1, mut for:U8 = 2, const in:U8)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (var_or_let_or_reg
+          (const_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (var_or_let_or_reg
+          (const_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (var_or_let_or_reg
+          (mut_decl))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (var_or_let_or_reg
+        (const_decl))
+      (typed_identifier
+        (identifier)
+        (type_cast
+          (uint_type))))))
+
+================================================================================
+Reserved word: a keyword before : names a typed field
+================================================================================
+
+const t = (a:U8, in:U8, if:U8 = 0)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (typed_field
+        (identifier)
+        (type_cast
+          (uint_type)))
+      (typed_field
+        (identifier)
+        (type_cast
+          (uint_type)))
+      (assignment
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Reserved word: a keyword names an attribute and a generic binding
+================================================================================
+
+reg r::[comptime=1] = 0
+const y = f<if=U8>(1)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (reg_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (attribute_sq
+          (attribute_assignment
+            (identifier)
+            (constant
+              (integer_literal))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (generic_type_list
+        (arg_assignment
+          (identifier)
+          (uint_type)))
+      (arg_tuple
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Reserved word: a keyword is a field after a dot
+================================================================================
+
+const y = x.if.in.[comptime]
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (attribute_read
+      (dot_expression
+        (dot_expression
+          (identifier)
+          (identifier))
+        (identifier))
+      (attribute_list
+        (identifier)))))
+
+================================================================================
+Reserved word: and= and or= after an operand are compound assignments
+================================================================================
+
+x and= y
+x or= y
+const t = (and=1)
+const u = (const and=3 + 1)
+const v = f(or=1)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign_log_and))
+    (identifier))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign_log_or))
+    (identifier))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (var_or_let_or_reg
+          (const_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (expression_item
+          (constant
+            (integer_literal))
+          (binary_other_op
+            (op_add))
+          (constant
+            (integer_literal))))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal)))))))
+
+================================================================================
+Reserved word: == keeps the keyword
+================================================================================
+
+const t = (true == x)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (expression_item
+        (constant
+          (bool_literal))
+        (binary_compare_op
+          (op_eq))
+        (identifier)))))
+
+================================================================================
+Reserved word: a keyword is a plain name where no construct can start
+================================================================================
+
+else = 3
+wrap if.total = r + a
+x = ref match.y
+mut y = for
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (dot_expression
+      (identifier)
+      (identifier))
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_other_op
+        (op_add))
+      (identifier)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (ref_identifier
+      (dot_expression
+        (identifier)
+        (identifier))))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (identifier)))
+
+================================================================================
+Bool literal: true and false are literals everywhere
+================================================================================
+
+x = f(true)
+y = (false, true)
+z = a or true
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (constant
+          (bool_literal)))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (constant
+        (bool_literal))
+      (constant
+        (bool_literal))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_logical_op
+        (op_log_or))
+      (constant
+        (bool_literal)))))
+
+================================================================================
+Declaration: comptime alone is comptime const
+================================================================================
+
+comptime c = 1
+pub comptime d:U8 = 2
+comptime mut e = 0
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (comptime_modifier))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (pub_modifier)
+      (comptime_modifier))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (comptime_modifier)
+      (mut_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Declaration: comptime may follow const or mut
+================================================================================
+
+const comptime N = 4
+pub mut comptime n:U8 = 0
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl)
+      (comptime_modifier))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (pub_modifier)
+      (mut_decl)
+      (comptime_modifier))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Declaration: comptime never modifies a reg
+:error
+================================================================================
+
+comptime reg r = 0
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Declaration: comptime never follows a reg
+:error
+================================================================================
+
+reg comptime r = 0
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Declaration: comptime never modifies a wire
+:error
+================================================================================
+
+wire comptime w = 0
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Declaration: comptime after const is still not a name
+:error
+================================================================================
+
+const comptime = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: can not be a destructuring assignment's local
+:error
+================================================================================
+
+(if = x, b) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Reserved word: a keyword is a plain name in a rename path
+================================================================================
+
+const (a = if) = f()
+(b = type.x) = f()
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (lvalue_list
+      (lvalue_item
+        (named_lvalue
+          (identifier)
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple)))
+  (assignment
+    (lvalue_list
+      (lvalue_item
+        (named_lvalue
+          (identifier)
+          (dot_expression
+            (identifier)
+            (identifier)))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple))))

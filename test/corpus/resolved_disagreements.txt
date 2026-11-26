@@ -1,0 +1,1313 @@
+================================================================================
+Attribute: :: is one token
+================================================================================
+
+const tmp::[debug] = 1
+reg r::[retime=true] = 0
+const q = f::[name=u](a=1)
+const y:U8:[comptime] = 3
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (attribute_sq
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (reg_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (attribute_sq
+          (attribute_assignment
+            (identifier)
+            (constant
+              (bool_literal))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (attribute_set
+        (identifier)
+        (attribute_sq
+          (attribute_assignment
+            (identifier)
+            (identifier))))
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal))))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)
+        (attribute_sq
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Attribute: : :[attr] split by a space
+:error
+================================================================================
+
+const tmp: :[debug] = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Attribute: : :[attr] split by a comment
+:error
+================================================================================
+
+const tmp:/**/:[debug] = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Attribute: : :[attr] split by a newline
+:error
+================================================================================
+
+const tmp:
+  :[debug] = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Attribute: : :[attr] split on a register
+:error
+================================================================================
+
+reg r: :[retime=true] = 0
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Attribute: : :[attr] split on an instance name
+:error
+================================================================================
+
+const q = f: :[name=u](a=1)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Underscore: a backticked _ is an ordinary name
+================================================================================
+
+const `_` = 8
+const x = a.`_` + `_`
+const `_0` = 1
+comb f(`_1`) -> (r) { r = `_1` }
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (dot_expression
+        (identifier)
+        (identifier))
+      (binary_other_op
+        (op_add))
+      (identifier)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)))
+      (arg_list
+        (typed_identifier
+          (identifier))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier)))))
+
+================================================================================
+Underscore: a bare _ can not be declared
+:error
+================================================================================
+
+const _ = 8
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Underscore: a bare _ can not be a mutable
+:error
+================================================================================
+
+mut _ = 8
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Underscore: a bare _ can not be assigned
+:error
+================================================================================
+
+_ = f(a=1)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Underscore: a bare _ can not be a loop variable
+:error
+================================================================================
+
+for _ in 0..<3 { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Underscore: a bare _ can not be a destructuring slot
+:error
+================================================================================
+
+(_, b) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Underscore: a bare _ can not be a declared destructuring slot
+:error
+================================================================================
+
+const (_, b) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Underscore: a bare _ can not be a parameter
+:error
+================================================================================
+
+comb f(_) -> (r) { r = 1 }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Underscore: a bare _ can not be an operand
+:error
+================================================================================
+
+const x = _ + 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Underscore: a bare _ can not name a tuple field
+:error
+================================================================================
+
+const t = (_ = 1)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Underscore: a bare _ can not be a field
+:error
+================================================================================
+
+const x = a._
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: letters of any script are identifier characters
+================================================================================
+
+const café = 1
+const αβ = 2
+const 变量 = 3
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Identifier: an emoji is not an identifier character
+:error
+================================================================================
+
+const a😀b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: a multiplication sign is not an identifier character
+:error
+================================================================================
+
+const a×b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: an em dash is not an identifier character
+:error
+================================================================================
+
+const a—b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: a no-break space is not an identifier character
+:error
+================================================================================
+
+const a b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: a zero-width space is not an identifier character
+:error
+================================================================================
+
+const a​b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: a byte order mark is not an identifier character
+:error
+================================================================================
+
+const a﻿b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: a middle dot is not an identifier character
+:error
+================================================================================
+
+const a·b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: a euro sign is not an identifier character
+:error
+================================================================================
+
+const a€b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: an arrow is not an identifier character
+:error
+================================================================================
+
+const a→b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: a fullwidth plus is not an identifier character
+:error
+================================================================================
+
+const a＋b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: a superscript digit is not an identifier character
+:error
+================================================================================
+
+const a²b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Identifier: a roman numeral is not an identifier character
+:error
+================================================================================
+
+const aⅠb = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Declaration: wrap and sat take an initializer
+================================================================================
+
+wrap const y:U8 = 300
+sat mut z:U4 = 20
+wrap w = 3
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Declaration: wrap const without an initializer
+:error
+================================================================================
+
+wrap const y:U8
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Declaration: wrap mut without an initializer
+:error
+================================================================================
+
+wrap mut y:U8
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Declaration: wrap wire without an initializer
+:error
+================================================================================
+
+wrap wire y:U8
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Declaration: sat const without an initializer
+:error
+================================================================================
+
+sat const y:U8
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Declaration: a timed stage declaration needs no initializer
+================================================================================
+
+stage[1] out@[4]
+stage out
+mut y:U8
+
+--------------------------------------------------------------------------------
+
+(description
+  (declaration_statement
+    (var_or_let_or_reg
+      (stage_decl
+        (timing_slot
+          (constant
+            (integer_literal)))))
+    (typed_identifier
+      (identifier)
+      (timing_slot
+        (constant
+          (integer_literal)))))
+  (declaration_statement
+    (var_or_let_or_reg
+      (stage_decl))
+    (typed_identifier
+      (identifier)))
+  (declaration_statement
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))))
+
+================================================================================
+Declaration: a bare typed name is not a statement
+:error
+================================================================================
+
+value:U8
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Declaration: a bare typed name is not a statement in a scope
+:error
+================================================================================
+
+{ value:U8 }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Declaration: a bare typed name split over lines is not a statement
+:error
+================================================================================
+
+{
+  value
+  :U8
+}
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Lambda: a lambda tuple entry is a whole entry
+================================================================================
+
+const t = (comb f(self) { }, 1)
+const u = (1, pub comb g(self) { }, fluid h(a) { }, pipe[2] k(a) { })
+const v = (fluid x = 1, fluid mut y = 2)
+const w = [comb f(self) { }]
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (lambda
+        (comb_lambda)
+        (identifier)
+        (function_definition_decl
+          (arg_list
+            (typed_identifier
+              (identifier))))
+        (scope_statement))
+      (constant
+        (integer_literal))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (constant
+        (integer_literal))
+      (lambda
+        (pub_modifier)
+        (comb_lambda)
+        (identifier)
+        (function_definition_decl
+          (arg_list
+            (typed_identifier
+              (identifier))))
+        (scope_statement))
+      (lambda
+        (fluid_lambda)
+        (identifier)
+        (function_definition_decl
+          (arg_list
+            (typed_identifier
+              (identifier))))
+        (scope_statement))
+      (lambda
+        (pipe_lambda
+          (select
+            (constant
+              (integer_literal))))
+        (identifier)
+        (function_definition_decl
+          (arg_list
+            (typed_identifier
+              (identifier))))
+        (scope_statement))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (var_or_let_or_reg
+          (fluid_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (var_or_let_or_reg
+          (fluid_decl)
+          (mut_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple_sq
+      (lambda
+        (comb_lambda)
+        (identifier)
+        (function_definition_decl
+          (arg_list
+            (typed_identifier
+              (identifier))))
+        (scope_statement)))))
+
+================================================================================
+Lambda: a lambda heads an expression outside a tuple entry
+================================================================================
+
+const x = f(comb g() { } + 1)
+const y = (a = comb g() { }.b)
+const z = (1 + comb g() { })
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (expression_item
+          (lambda
+            (comb_lambda)
+            (identifier)
+            (function_definition_decl
+              (arg_list))
+            (scope_statement))
+          (binary_other_op
+            (op_add))
+          (constant
+            (integer_literal))))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (dot_expression
+          (lambda
+            (comb_lambda)
+            (identifier)
+            (function_definition_decl
+              (arg_list))
+            (scope_statement))
+          (identifier)))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (expression_item
+        (constant
+          (integer_literal))
+        (binary_other_op
+          (op_add))
+        (lambda
+          (comb_lambda)
+          (identifier)
+          (function_definition_decl
+            (arg_list))
+          (scope_statement))))))
+
+================================================================================
+Lambda: a lambda tuple entry is not a binary operand
+:error
+================================================================================
+
+const T = (comb f(self) { } + 1)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Lambda: a lambda tuple entry takes no bit-select
+:error
+================================================================================
+
+const T = (comb f(self) { }#[0])
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Lambda: a lambda tuple entry takes no bit-select on the next line
+:error
+================================================================================
+
+const T = (comb f(self) { }
+  #[0])
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Lambda: a lambda tuple entry is not a binary operand on the next line
+:error
+================================================================================
+
+const T = (comb f(self) { }
+  + 1)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Lambda: a later lambda tuple entry takes no field
+:error
+================================================================================
+
+const T = (1, mod f(a) { }.x)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Lambda: a fluid lambda tuple entry is not a binary operand
+:error
+================================================================================
+
+const T = (fluid f(a) { } + 1)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Lambda: a pipe lambda tuple entry is not a binary operand
+:error
+================================================================================
+
+const T = (pipe[2] f(a) { } + 1)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Lambda: a lambda array entry is not a binary operand
+:error
+================================================================================
+
+const T = [comb f(self) { } + 1]
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ ends a statement
+:error
+================================================================================
+
+const a = x1
+@[1] == 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ does not continue an if condition
+:error
+================================================================================
+
+if x1
+@[1] == 1 { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ does not continue an elif condition
+:error
+================================================================================
+
+if a { } elif x1
+@[1] == 1 { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ does not continue a while condition
+:error
+================================================================================
+
+while x1
+@[1] == 1 { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ does not continue a match condition
+:error
+================================================================================
+
+match x1
+@[1] { == 1 { } }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ does not continue a for range
+:error
+================================================================================
+
+for i in a
+@[1] { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ after a comment does not continue an if condition
+:error
+================================================================================
+
+if x1 /* c */
+  @[1] == 1 { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type: a dotted type is a name path
+================================================================================
+
+const x:a.b = 1
+const y:a.b.c = 1
+const z:[3]a.b = 1
+const w:a.`U8` = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (expression_type
+          (dot_expression_type
+            (expression_type
+              (identifier))
+            (expression_type
+              (identifier))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (expression_type
+          (dot_expression_type
+            (expression_type
+              (identifier))
+            (expression_type
+              (dot_expression_type
+                (expression_type
+                  (identifier))
+                (expression_type
+                  (identifier))))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (array_type
+          (array_length
+            (constant
+              (integer_literal)))
+          (expression_type
+            (dot_expression_type
+              (expression_type
+                (identifier))
+              (expression_type
+                (identifier)))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (expression_type
+          (dot_expression_type
+            (expression_type
+              (identifier))
+            (expression_type
+              (identifier))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Type: a field of a tuple type is an error
+:error
+================================================================================
+
+reg f:(a:Bool).flags = false
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type: a field of a typed tuple is an error
+:error
+================================================================================
+
+const x:(a:U8).b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type: a field of a tuple type on the next line is an error
+:error
+================================================================================
+
+reg f:(a:Bool)
+  .flags.active = false
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type: a field of a type call is an error
+:error
+================================================================================
+
+const x:f(a).b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type: a field of a parenthesized type is an error
+:error
+================================================================================
+
+const x:(a).b = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type: a numeric type field is an error
+:error
+================================================================================
+
+const x:a.3 = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type: a field of a literal type is an error
+:error
+================================================================================
+
+const x:1.a = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a timing slot stays on the line of its name
+================================================================================
+
+const x = f(a@[1])
+const y = x1@[1] == 1
+if x1@[1] == 1 { }
+const z = a
+  + b@[1]
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (timed_identifier
+          (identifier)
+          (timing_slot
+            (constant
+              (integer_literal)))))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (timed_identifier
+        (identifier)
+        (timing_slot
+          (constant
+            (integer_literal))))
+      (binary_compare_op
+        (op_eq))
+      (constant
+        (integer_literal))))
+  (if_expression
+    (expression_item
+      (timed_identifier
+        (identifier)
+        (timing_slot
+          (constant
+            (integer_literal))))
+      (binary_compare_op
+        (op_eq))
+      (constant
+        (integer_literal)))
+    (scope_statement))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_other_op
+        (op_add))
+      (timed_identifier
+        (identifier)
+        (timing_slot
+          (constant
+            (integer_literal)))))))
+
+================================================================================
+Timing: a line starting with @ inside parentheses is an error
+:error
+================================================================================
+
+const x = f(a
+  @[1])
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ inside a tuple is an error
+:error
+================================================================================
+
+const x = (a
+@[1], b)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ inside brackets is an error
+:error
+================================================================================
+
+const x = [a
+@[1]]
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ in a parenthesized if condition is an error
+:error
+================================================================================
+
+const x = (if a
+@[1] { 1 } else { 2 })
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ after a comment line is an error
+:error
+================================================================================
+
+const a = x1
+// c
+@[1] == 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Timing: a line starting with @ after a declaration is an error
+:error
+================================================================================
+
+mut y:U8
+@[1] = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Underscore: _:T is an anonymous tuple-type entry
+================================================================================
+
+comb f(v:(_:U4, _:U8)) -> (o:U12) { o = 1 }
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (expression_type
+              (tuple
+                (typed_field
+                  (identifier)
+                  (type_cast
+                    (uint_type)))
+                (typed_field
+                  (identifier)
+                  (type_cast
+                    (uint_type))))))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))))

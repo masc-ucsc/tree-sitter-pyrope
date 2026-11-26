@@ -1,0 +1,451 @@
+================================================================================
+Generic bind: bare attribute read (named)
+================================================================================
+
+r = low<N=a.[bits]>(x=b)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (generic_type_list
+        (arg_assignment
+          (identifier)
+          (attribute_read
+            (identifier)
+            (attribute_list
+              (identifier)))))
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Generic bind: bare attribute read of a dotted field
+================================================================================
+
+m = addn<N=cfg.w.[max]>(x=b)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (generic_type_list
+        (arg_assignment
+          (identifier)
+          (attribute_read
+            (dot_expression
+              (identifier)
+              (identifier))
+            (attribute_list
+              (identifier)))))
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Generic bind: chained attribute reads, mixed with a type and a dotted field
+================================================================================
+
+r = f<T=U8, N=a.[bits].[max], M=cfg.w>(x=b)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (generic_type_list
+        (arg_assignment
+          (identifier)
+          (uint_type))
+        (arg_assignment
+          (identifier)
+          (attribute_read
+            (identifier)
+            (attribute_list
+              (identifier))
+            (attribute_list
+              (identifier))))
+        (arg_assignment
+          (identifier)
+          (expression_type
+            (dot_expression_type
+              (expression_type
+                (identifier))
+              (expression_type
+                (identifier))))))
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Generic bind: bare attribute read (positional)
+================================================================================
+
+r = f<a.[bits]>(x=b)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (generic_type_list
+        (attribute_read
+          (identifier)
+          (attribute_list
+            (identifier))))
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Generic bind: attribute read inside a declaration and a call argument
+================================================================================
+
+const v = addn<N=b.[bits]>(x=b)
+cassert(addn<N=b.[bits]>(x=1) == 9)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (generic_type_list
+        (arg_assignment
+          (identifier)
+          (attribute_read
+            (identifier)
+            (attribute_list
+              (identifier)))))
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (identifier)))))
+  (function_call_expression
+    (identifier)
+    (arg_tuple
+      (expression_item
+        (function_call_expression
+          (identifier)
+          (generic_type_list
+            (arg_assignment
+              (identifier)
+              (attribute_read
+                (identifier)
+                (attribute_list
+                  (identifier)))))
+          (arg_tuple
+            (arg_assignment
+              (identifier)
+              (constant
+                (integer_literal)))))
+        (binary_compare_op
+          (op_eq))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Generic bind: parenthesized forms are unchanged
+================================================================================
+
+r = f<N=(a.[bits]), M=(W*2)>(x=b)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (generic_type_list
+        (arg_assignment
+          (identifier)
+          (expression_type
+            (tuple
+              (attribute_read
+                (identifier)
+                (attribute_list
+                  (identifier))))))
+        (arg_assignment
+          (identifier)
+          (expression_type
+            (tuple
+              (expression_item
+                (identifier)
+                (binary_times_op
+                  (op_mul))
+                (constant
+                  (integer_literal)))))))
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Generic default: bare attribute read on comb and mod
+================================================================================
+
+comb addn<N=Z.[bits]>(x:U8) -> (y:U8) { y = x }
+mod low<N=cfg.w.[max], T=U8>(x:U8) -> (y:U8) { y = x }
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (typed_identifier_list
+        (typed_identifier
+          (identifier)
+          (attribute_read
+            (identifier)
+            (attribute_list
+              (identifier)))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))))
+  (lambda
+    (mod_lambda)
+    (identifier)
+    (function_definition_decl
+      (typed_identifier_list
+        (typed_identifier
+          (identifier)
+          (attribute_read
+            (dot_expression
+              (identifier)
+              (identifier))
+            (attribute_list
+              (identifier))))
+        (typed_identifier
+          (identifier)
+          (uint_type)))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier)))))
+
+================================================================================
+Generic default: bare attribute read on a type statement
+================================================================================
+
+type Row<N=Z.[bits]> = Unsigned(bits=N)
+
+--------------------------------------------------------------------------------
+
+(description
+  (type_statement
+    (identifier)
+    (typed_identifier_list
+      (typed_identifier
+        (identifier)
+        (attribute_read
+          (identifier)
+          (attribute_list
+            (identifier)))))
+    (uint_type
+      (tuple
+        (assignment
+          (identifier)
+          (assignment_operator
+            (assign))
+          (identifier))))))
+
+================================================================================
+Comparison with an attribute read is not a generic call
+================================================================================
+
+c = a < b.[bits]
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_lt))
+      (attribute_read
+        (identifier)
+        (attribute_list
+          (identifier))))))
+
+================================================================================
+Comparison with a non-generic right operand is not a generic call
+================================================================================
+
+c = x < -1
+d = x < [1, 2]
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_lt))
+      (constant
+        (integer_literal))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_lt))
+      (tuple_sq
+        (constant
+          (integer_literal))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Generic bind: bare operator expression is an error
+:error
+================================================================================
+
+r = f<N=W*2>(x=b)
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Generic bind: operator after an attribute read is an error
+:error
+================================================================================
+
+r = f<N=a.[bits]+1>(x=b)
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Generic bind: attribute read of a call is an error
+:error
+================================================================================
+
+r = f<N=g(a).[bits]>(x=b)
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Generic bind: bare member selection is an error
+:error
+================================================================================
+
+r = f<N=a[0]>(x=b)
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Generic bind: bare bit selection is an error
+:error
+================================================================================
+
+r = f<N=a#[0..<2]>(x=b)
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Generic bind: a '>>' does not close the list
+:error
+================================================================================
+
+r = f<N=a.[bits]>>(x=b)
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Generic default: bare operator expression is an error
+:error
+================================================================================
+
+comb f<N=W*2>(x:U8) -> (y:U8) { y = x }
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Generic default: operator after an attribute read is an error
+:error
+================================================================================
+
+comb f<N=Z.[bits]+1>(x:U8) -> (y:U8) { y = x }
+
+--------------------------------------------------------------------------------
+
+

@@ -1,0 +1,59 @@
+================================================================================
+Generic call: a dotted callee takes explicit generics
+================================================================================
+
+const q = prp.queue.make<T=Signed>(depth=16)
+const r = a.b<U8>(x)
+const c = a.b < d
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (dot_expression
+        (dot_expression
+          (identifier)
+          (identifier))
+        (identifier))
+      (generic_type_list
+        (arg_assignment
+          (identifier)
+          (sint_type)))
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal))))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (dot_expression
+        (identifier)
+        (identifier))
+      (generic_type_list
+        (uint_type))
+      (arg_tuple
+        (identifier))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (dot_expression
+        (identifier)
+        (identifier))
+      (binary_compare_op
+        (op_lt))
+      (identifier))))

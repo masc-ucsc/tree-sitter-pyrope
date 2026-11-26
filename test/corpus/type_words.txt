@@ -1,0 +1,1131 @@
+================================================================================
+Type word: U<N>/S<N>/Unsigned/Signed/Bool/String/Clock/Reset are types in type positions
+================================================================================
+
+mut a:U8 = 0
+mut b:S4 = 0
+mut c:Unsigned(bits=8, max=200) = 0
+mut d:Signed(bits=8) = 0
+mut e:Bool = false
+mut f:String = "x"
+mut w:[4]U2 = 0
+mod m(clk:Clock, rst:Reset, x:U1333) -> (o:U8@[1]) { o = x }
+const q = f<U8, T=Signed>(1)
+type Word = U32
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (sint_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type
+          (tuple
+            (assignment
+              (identifier)
+              (assignment_operator
+                (assign))
+              (constant
+                (integer_literal)))
+            (assignment
+              (identifier)
+              (assignment_operator
+                (assign))
+              (constant
+                (integer_literal)))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (sint_type
+          (tuple
+            (assignment
+              (identifier)
+              (assignment_operator
+                (assign))
+              (constant
+                (integer_literal)))))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (bool_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (bool_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (string_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (interpolated_string_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (array_type
+          (array_length
+            (constant
+              (integer_literal)))
+          (uint_type))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (lambda
+    (mod_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (clock_type)))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (reset_type)))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)
+            (timing_slot
+              (constant
+                (integer_literal)))))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (generic_type_list
+        (uint_type)
+        (arg_assignment
+          (identifier)
+          (sint_type)))
+      (arg_tuple
+        (constant
+          (integer_literal)))))
+  (type_statement
+    (identifier)
+    (uint_type)))
+
+================================================================================
+Type word: a type word is a value where an expression is expected
+================================================================================
+
+cassert(x does U8)
+const q = U8(3) + S4(y)
+const b = Bool(x) and U1(flag) == 1
+const s = String(n) ++ " bits"
+const u = Unsigned(x) + Signed(y)
+const t = (a=U8, b=S20)
+const r = [Bool, Clock, Reset]
+
+--------------------------------------------------------------------------------
+
+(description
+  (function_call_expression
+    (identifier)
+    (arg_tuple
+      (expression_item
+        (identifier)
+        (binary_compare_op
+          (op_does))
+        (identifier))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (constant
+            (integer_literal))))
+      (binary_other_op
+        (op_add))
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (identifier)))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (identifier)))
+      (binary_logical_op
+        (op_log_and))
+      (expression_item
+        (function_call_expression
+          (identifier)
+          (arg_tuple
+            (identifier)))
+        (binary_compare_op
+          (op_eq))
+        (constant
+          (integer_literal)))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (identifier)))
+      (binary_other_op
+        (op_tuple_concat))
+      (constant
+        (interpolated_string_literal))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (identifier)))
+      (binary_other_op
+        (op_add))
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (identifier)))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple_sq
+      (identifier)
+      (identifier)
+      (identifier))))
+
+================================================================================
+Type word: a type word heads an attribute read, a conversion call any suffix
+================================================================================
+
+cassert(U8.[max] == 255 and S4.[min] == -8)
+const b = U8(x)#[0]
+const f = U8(x).foo
+const m = Unsigned(bits=4).[max]
+const k = U8.[max]#[0..<4]
+const n = g<N=U8.[bits]>(x)
+
+--------------------------------------------------------------------------------
+
+(description
+  (function_call_expression
+    (identifier)
+    (arg_tuple
+      (expression_item
+        (expression_item
+          (attribute_read
+            (identifier)
+            (attribute_list
+              (identifier)))
+          (binary_compare_op
+            (op_eq))
+          (constant
+            (integer_literal)))
+        (binary_logical_op
+          (op_log_and))
+        (expression_item
+          (attribute_read
+            (identifier)
+            (attribute_list
+              (identifier)))
+          (binary_compare_op
+            (op_eq))
+          (constant
+            (integer_literal))))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (bit_selection
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (identifier)))
+      (select
+        (constant
+          (integer_literal)))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (dot_expression
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (identifier)))
+      (identifier)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (attribute_read
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (arg_assignment
+            (identifier)
+            (constant
+              (integer_literal)))))
+      (attribute_list
+        (identifier))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (bit_selection
+      (attribute_read
+        (identifier)
+        (attribute_list
+          (identifier)))
+      (select
+        (expression_item
+          (constant
+            (integer_literal))
+          (binary_other_op
+            (op_range_exclusive))
+          (constant
+            (integer_literal))))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (generic_type_list
+        (arg_assignment
+          (identifier)
+          (attribute_read
+            (identifier)
+            (attribute_list
+              (identifier)))))
+      (arg_tuple
+        (identifier)))))
+
+================================================================================
+Type word: a backticked type word is an ordinary name everywhere
+================================================================================
+
+const `U4` = 3
+mut y:U4 = `U4`
+const s = x.`Bool`
+const t = (`S8`=1)
+const c = f(`Clock`=2)
+comb `Reset`(`U1`) -> (`String`) { `String` = `U1` }
+mut z:`U4` = 0
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (identifier))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (dot_expression
+      (identifier)
+      (identifier)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (tuple
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (constant
+            (integer_literal))))))
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)))
+      (arg_list
+        (typed_identifier
+          (identifier))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (expression_type
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Type word: words that only look like type words are names
+================================================================================
+
+const U = 1
+const Sx = 2
+const U8x = 3
+const S_0 = 4
+const Clocks = 5
+const Booleans = 6
+const U4é = 7
+const Stringy = 8
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Type word: a bare U4 can not be declared
+:error
+================================================================================
+
+const U4 = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a bare S1 can not be a register name
+:error
+================================================================================
+
+reg S1:U32 = 0
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: Bool can not be declared
+:error
+================================================================================
+
+const Bool = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: Clock can not be declared
+:error
+================================================================================
+
+mut Clock = 0
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a bare U8 can not be assigned
+:error
+================================================================================
+
+U8 = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: String can not be assigned
+:error
+================================================================================
+
+String = "x"
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a bare U4 can not be a field selector
+:error
+================================================================================
+
+const q = x.U4
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: Reset can not be a field selector
+:error
+================================================================================
+
+const q = x.Reset
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a bare U8 can not name a tuple field
+:error
+================================================================================
+
+const q = (U8=1)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: Bool can not name a declared tuple field
+:error
+================================================================================
+
+const q = (mut Bool:U2 = 0)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word can not name a positional-decl tuple field
+:error
+================================================================================
+
+const q = (const U8 = 1)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: Clock can not name an argument
+:error
+================================================================================
+
+const q = f(Clock=1)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a bare U4 can not be a parameter
+:error
+================================================================================
+
+comb f(U4) -> (o) { o = 1 }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: Signed can not be an output
+:error
+================================================================================
+
+comb f(a) -> (Signed) { Signed = a }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: Unsigned can not name a lambda
+:error
+================================================================================
+
+comb Unsigned(a) -> (o) { o = a }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a bare S1 can not be a loop variable
+:error
+================================================================================
+
+for S1 in 0..<3 { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a bare U4 can not be an import alias
+:error
+================================================================================
+
+import a.b as U4
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a bare U4 can not be a destructuring target
+:error
+================================================================================
+
+mut (U4, b) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word can not be a named destructuring target
+:error
+================================================================================
+
+(a=U4) = f()
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word takes no field
+:error
+================================================================================
+
+const q = U8.x
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word takes no selector
+:error
+================================================================================
+
+const q = U8[0]
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word takes no bit selection
+:error
+================================================================================
+
+const q = U8#[0]
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word can not be timed
+:error
+================================================================================
+
+const q = U8@[1]
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word can not be referenced
+:error
+================================================================================
+
+x = ref U8
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word can not name an attribute
+:error
+================================================================================
+
+const q = x::[U4=1]
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word can not be read as an attribute name
+:error
+================================================================================
+
+const q = x.[Bool]
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word can not name a test
+:error
+================================================================================
+
+test U8.x { }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word can not name an enum
+:error
+================================================================================
+
+enum Clock = (a, b)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a type word can not name a type
+:error
+================================================================================
+
+type Bool = U1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: U<N>/S<N> take any digit string
+================================================================================
+
+mut a:U99999999 = 0
+mut b:S0 = 0
+mut c:U1333 = 0
+const d = U0(x) + S99(y)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (sint_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (identifier)))
+      (binary_other_op
+        (op_add))
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (identifier))))))
+
+================================================================================
+Type word: a backticked sized word is a name after a dot too
+================================================================================
+
+`U3` = 1111
+foo.`U33` = 333
+const x = foo.`S0` + foo.`Clock`
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (dot_expression
+      (identifier)
+      (identifier))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (dot_expression
+        (identifier)
+        (identifier))
+      (binary_other_op
+        (op_add))
+      (dot_expression
+        (identifier)
+        (identifier)))))
+
+================================================================================
+Type word: a long U<N> can not be declared
+:error
+================================================================================
+
+const U99999999 = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: S0 can not be declared
+:error
+================================================================================
+
+const S0 = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a sized word can not be a field after a dot
+:error
+================================================================================
+
+const x = foo.U33
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a sized word can not be an assigned field
+:error
+================================================================================
+
+foo.U33 = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a sized word can not head a field chain after a dot
+:error
+================================================================================
+
+const x = foo.U1333.a
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: Unsigned can not be a field
+:error
+================================================================================
+
+const x = a.Unsigned
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: Signed can not be a field
+:error
+================================================================================
+
+const x = a.Signed
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: Bool can not be an assigned field
+:error
+================================================================================
+
+foo.Bool = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: Clock can not be an assigned field
+:error
+================================================================================
+
+foo.Clock = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: String can not be a field
+:error
+================================================================================
+
+const x = a.String
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Type word: a bare sized word can not be assigned
+:error
+================================================================================
+
+U3 = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)

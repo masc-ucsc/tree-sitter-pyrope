@@ -1,0 +1,787 @@
+================================================================================
+Continuation: a line starting with division continues the expression
+================================================================================
+
+r = a
+  / b
+x = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_times_op
+        (op_div))
+      (identifier)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Continuation: division after a comment line continues the expression
+================================================================================
+
+r = a
+  // why
+  / b
+x = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (comment)
+      (binary_times_op
+        (op_div))
+      (identifier)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Continuation: division after a nested block comment continues the expression
+================================================================================
+
+r = a
+  /* q /* n */ */ / b
+x = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (comment)
+      (binary_times_op
+        (op_div))
+      (identifier)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Continuation: names starting with els/eli start a new statement
+================================================================================
+
+mut els = a
+els = 3
+elsev = 3
+eli = 3
+elifx = 3
+elsz=3
+elsewhere = 4
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (identifier))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Continuation: whole-word else and elif still continue an if chain
+================================================================================
+
+if a {
+  b = 1
+}
+elif c {
+  b = 2
+}
+else {
+  b = 3
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (if_expression
+    (identifier)
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))
+    (identifier)
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Continuation: equals is whole-word
+================================================================================
+
+r = a
+  equals b
+equalsx = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_equals))
+      (identifier)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Continuation: a line starting with a type annotation continues the declaration
+================================================================================
+
+mut acc
+  :U8 = a
+b = acc
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (identifier))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (identifier)))
+
+================================================================================
+Continuation: a type annotation at column 0 continues the declaration
+================================================================================
+
+mut acc
+:U8 = a
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)))
+    (assignment_operator
+      (assign))
+    (identifier)))
+
+================================================================================
+Continuation: a line starting with a bit select continues the expression
+================================================================================
+
+res = (b)
+#[0..=3]
+x = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (bit_selection
+      (paren_group
+        (identifier))
+      (select
+        (expression_item
+          (constant
+            (integer_literal))
+          (binary_other_op
+            (op_range_inclusive))
+          (constant
+            (integer_literal))))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Continuation: reduction and extension selectors at line start continue
+================================================================================
+
+r1 = b
+  #|[..]
+r2 = b
+  #^[..]
+r3 = b
+  #&[..]
+r4 = b
+  #+[..]
+r5 = b
+  #sext[0..=3]
+r6 = b
+  #zext[0..=3]
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (bit_selection
+      (identifier)
+      (reduction_or)
+      (select
+        (selection_range
+          (open_all)))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (bit_selection
+      (identifier)
+      (reduction_xor)
+      (select
+        (selection_range
+          (open_all)))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (bit_selection
+      (identifier)
+      (reduction_and)
+      (select
+        (selection_range
+          (open_all)))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (bit_selection
+      (identifier)
+      (reduction_popcount)
+      (select
+        (selection_range
+          (open_all)))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (bit_selection
+      (identifier)
+      (sign_extend)
+      (select
+        (expression_item
+          (constant
+            (integer_literal))
+          (binary_other_op
+            (op_range_inclusive))
+          (constant
+            (integer_literal))))))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (bit_selection
+      (identifier)
+      (zero_extend)
+      (select
+        (expression_item
+          (constant
+            (integer_literal))
+          (binary_other_op
+            (op_range_inclusive))
+          (constant
+            (integer_literal)))))))
+
+================================================================================
+Continuation: an instance-name attribute at line start continues the call
+================================================================================
+
+x = f
+  ::[name=u](a)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (attribute_set
+        (identifier)
+        (attribute_sq
+          (attribute_assignment
+            (identifier)
+            (identifier))))
+      (arg_tuple
+        (identifier)))))
+
+================================================================================
+Continuation: a declaration attribute at line start continues
+================================================================================
+
+const x
+  ::[comptime] = 3
+const y:U8
+  :[comptime] = 3
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (attribute_sq
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (uint_type)
+        (attribute_sq
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Continuation: match arms and for attributes still parse
+================================================================================
+
+r = match x {
+  == 1 { 3 }
+  else { 4 }
+}
+for ::[unroll] i in 0..<3 {
+  a = i
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (match_expression
+      (identifier)
+      (constant
+        (integer_literal))
+      (scope_statement
+        (constant
+          (integer_literal)))
+      (scope_statement
+        (constant
+          (integer_literal)))))
+  (for_statement
+    (attribute_sq
+      (identifier))
+    (typed_identifier
+      (identifier))
+    (expression_item
+      (constant
+        (integer_literal))
+      (binary_other_op
+        (op_range_exclusive))
+      (constant
+        (integer_literal)))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier)))))
+
+================================================================================
+Continuation: a line starting with a colon is not a new statement
+:error
+================================================================================
+
+a = 1
+:b = 2
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Continuation: a line starting with a bit select is not a new statement
+:error
+================================================================================
+
+a = 1
+#[0] = 2
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Continuation: a word operator followed by a non-ASCII letter is a name
+================================================================================
+
+a = b
+andé = 3
+oré = 4
+iné = 5
+elseé = 6
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (identifier))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Continuation: a line starting with case continues the expression
+================================================================================
+
+const m = x
+  case (a=1)
+const y = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_case))
+      (tuple
+        (assignment
+          (identifier)
+          (assignment_operator
+            (assign))
+          (constant
+            (integer_literal))))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Continuation: case after a comment line continues the expression
+================================================================================
+
+const m = x
+  // why
+  case (a=1)
+const y = 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (comment)
+      (binary_compare_op
+        (op_case))
+      (tuple
+        (assignment
+          (identifier)
+          (assignment_operator
+            (assign))
+          (constant
+            (integer_literal))))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Continuation: a word starting with case is a name that starts a statement
+================================================================================
+
+a = b
+cases = 3
+case_x = 4
+caseé = 5
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (identifier))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal))))
+
+================================================================================
+Continuation: match arms starting with case still parse
+================================================================================
+
+match (const a=1, const b=3) {
+  case (a=1) { cassert(true) }
+  case (b=3) { cassert(true) }
+  else { cassert(false) }
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (match_expression
+    (tuple
+      (assignment
+        (var_or_let_or_reg
+          (const_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (var_or_let_or_reg
+          (const_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))
+    (tuple
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))
+    (scope_statement
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (constant
+            (bool_literal)))))
+    (tuple
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))
+    (scope_statement
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (constant
+            (bool_literal)))))
+    (scope_statement
+      (function_call_expression
+        (identifier)
+        (arg_tuple
+          (constant
+            (bool_literal)))))))
+
+================================================================================
+Continuation: a line starting with modulo continues the expression
+================================================================================
+
+const a = 7
+  % 2
+const b = c
+  // why
+  % d
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (constant
+        (integer_literal))
+      (binary_times_op
+        (op_mod))
+      (constant
+        (integer_literal))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (comment)
+      (binary_times_op
+        (op_mod))
+      (identifier))))
+
+================================================================================
+Continuation: a line starting with a timing slot does not continue
+:error
+================================================================================
+
+const a = b
+  @[1]
+
+--------------------------------------------------------------------------------
+
+(ERROR)
