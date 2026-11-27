@@ -1,0 +1,236 @@
+================================================================================
+Type alias application: a generic argument list after a type name
+================================================================================
+
+const r:Req<32> = x
+comb g<W=32>(r:Req<W>, q:pkg.Req<(W*2), K=2>) -> (o:Req<W>) { o = r }
+mut a:[4]Req<W> = nil
+reg s:types.Req<C.xLen> = nil
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (generic_type
+          (expression_type
+            (identifier))
+          (generic_type_list
+            (expression_type
+              (constant
+                (integer_literal)))))))
+    (assignment_operator
+      (assign))
+    (identifier))
+  (lambda
+    (comb_lambda)
+    (identifier)
+    (function_definition_decl
+      (typed_identifier_list
+        (typed_identifier
+          (identifier)
+          (expression_type
+            (constant
+              (integer_literal)))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (generic_type
+              (expression_type
+                (identifier))
+              (generic_type_list
+                (expression_type
+                  (identifier))))))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (generic_type
+              (dot_expression_type
+                (expression_type
+                  (identifier))
+                (expression_type
+                  (identifier)))
+              (generic_type_list
+                (expression_type
+                  (tuple
+                    (expression_item
+                      (identifier)
+                      (binary_times_op
+                        (op_mul))
+                      (constant
+                        (integer_literal)))))
+                (arg_assignment
+                  (identifier)
+                  (expression_type
+                    (constant
+                      (integer_literal)))))))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (generic_type
+              (expression_type
+                (identifier))
+              (generic_type_list
+                (expression_type
+                  (identifier))))))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))))
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (array_type
+          (array_length
+            (constant
+              (integer_literal)))
+          (generic_type
+            (expression_type
+              (identifier))
+            (generic_type_list
+              (expression_type
+                (identifier)))))))
+    (assignment_operator
+      (assign))
+    (identifier))
+  (assignment
+    (var_or_let_or_reg
+      (reg_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (generic_type
+          (dot_expression_type
+            (expression_type
+              (identifier))
+            (expression_type
+              (identifier)))
+          (generic_type_list
+            (expression_type
+              (dot_expression_type
+                (expression_type
+                  (identifier))
+                (expression_type
+                  (identifier))))))))
+    (assignment_operator
+      (assign))
+    (identifier)))
+
+================================================================================
+Type alias application: nested lists and a following = or >
+================================================================================
+
+mut b:Queue<T=Req<16>> = nil
+mod m(a:Req<W>=0, b:Q<A<B>>=1) -> (x:U8) { x = 1 }
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (generic_type
+          (expression_type
+            (identifier))
+          (generic_type_list
+            (arg_assignment
+              (identifier)
+              (generic_type
+                (expression_type
+                  (identifier))
+                (generic_type_list
+                  (expression_type
+                    (constant
+                      (integer_literal))))))))))
+    (assignment_operator
+      (assign))
+    (identifier))
+  (lambda
+    (mod_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (generic_type
+              (expression_type
+                (identifier))
+              (generic_type_list
+                (expression_type
+                  (identifier))))))
+        (constant
+          (integer_literal))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (generic_type
+              (expression_type
+                (identifier))
+              (generic_type_list
+                (generic_type
+                  (expression_type
+                    (identifier))
+                  (generic_type_list
+                    (expression_type
+                      (identifier))))))))
+        (constant
+          (integer_literal)))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal))))))
+
+================================================================================
+Type alias application: a spaced < is still a comparison
+================================================================================
+
+const c = a < b
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_compare_op
+        (op_lt))
+      (identifier))))
+
+================================================================================
+Type alias application: the list is not empty
+:error
+================================================================================
+
+const r:Req<> = x
+
+--------------------------------------------------------------------------------
+
+(ERROR)
