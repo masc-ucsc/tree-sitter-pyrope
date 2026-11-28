@@ -113,14 +113,14 @@ const STRING_ESCAPE = new RegExp('\\\\([ntr\\\\"\'0`]|x[0-7][0-9a-fA-F]|u\\{([0-
 
 // The built-in type words spelled as whole words (the sized `U<N>`/`S<N>` are
 // kept out of `identifier` by its regex).
-const TYPE_WORDS = ['Unsigned', 'Signed', 'Bool', 'String', 'Clock', 'Reset'];
+const TYPE_WORDS = ['Unsigned', 'Signed', 'Bool', 'String', 'Clock', 'Reset', 'Clear'];
 
 // The OLD lowercase type spellings (`u8`, `s20`, `i32`, `bool`, `boolean`,
 // `unsigned`, `signed`, `string`) are NOT reserved (owner ruling 2026-09-30,
 // reversing spec 2026-09-29 §7): they are ordinary identifiers, usable as a
 // variable, port, parameter, field or lambda name with no backticks. Only the
 // exact new type words (`U<N>`, `S<N>`, `Unsigned`, `Signed`, `Bool`, `String`,
-// `Clock`, `Reset`) are reserved. The "`u8` was renamed `U8`" diagnostic is
+// `Clock`, `Reset`, `Clear`) are reserved. The "`u8` was renamed `U8`" diagnostic is
 // lhd's (a lowercase word used as a type or cast callee that is not a declared
 // name); neither parser rejects them.
 
@@ -133,7 +133,7 @@ const TYPE_WORDS = ['Unsigned', 'Signed', 'Bool', 'String', 'Clock', 'Reset'];
 // (ALWAYS_RESERVED).
 const KEYWORDS = [
   'import', 'as', 'break', 'continue', 'return', 'if', 'elif', 'else', 'unique',
-  'for', 'in', 'while', 'loop', 'match', 'test', 'formal', 'type', 'impl', 'enum',
+  'for', 'in', 'while', 'loop', 'match', 'try', 'test', 'formal', 'type', 'impl', 'enum',
   'tick', 'step', 'ref', 'pub', 'comptime', 'fluid', 'const', 'mut', 'reg', 'wire',
   'stage', 'wrap', 'sat', 'comb', 'mod', 'pipe', 'sext', 'zext', 'not', 'and', 'or',
   'implies', 'has', 'case', 'does', 'equals', 'true', 'false',
@@ -455,6 +455,7 @@ module.exports = grammar({
       , $.lambda
       , seq($.enum_assignment, $._semicolon)
       , $.loop_statement
+      , $.try_statement
       , seq($._expression, $._semicolon)
       // Verification Only
       , $.test_statement
@@ -579,6 +580,18 @@ module.exports = grammar({
       , field('attributes', optional($._attr_prefix))
       , optseq(field('init', $.stmt_list), repeat(';'))
       , field('code', $.scope_statement)
+    ))
+    // `try { ... } [else { ... }]`: the abort scope of a `fluid` body
+    // (docs 06d-fluid.md "try blocks"). The statements of the block are atomic:
+    // when one of them would wait (an invalid fluid input read, a retried fluid
+    // output written) the whole block is undone and the optional `else` block
+    // runs instead. A statement only, never a value. The grammar accepts it in
+    // any body; lhd restricts it to `fluid` lambdas. prpparse mirrors it
+    // (parser.cpp parse_try_statement).
+    , try_statement: $ => prec('statement', seq(
+      'try'
+      , field('code', $.scope_statement)
+      , optseq('else', field('else_code', $.scope_statement))
     ))
     , match_expression: $ => seq(
       'match'
@@ -1561,7 +1574,7 @@ module.exports = grammar({
     )
     // Built-in types. The type words are CAPITALIZED and RESERVED: `U<N>`
     // (unsigned, N bits: `U1`, `U8`, `U1333`), `S<N>` (signed), `Unsigned`,
-    // `Signed`, `Bool`, `String`, `Clock`, `Reset`. They are never
+    // `Signed`, `Bool`, `String`, `Clock`, `Reset`, `Clear`. They are never
     // identifiers (see `identifier` and `reserved`): a variable, port,
     // parameter or field spelled like one is written in backticks (`` `U4` ``),
     // and the backticked spelling is then an ordinary name (never the type) in
@@ -1578,6 +1591,7 @@ module.exports = grammar({
       , $.string_type
       , $.clock_type
       , $.reset_type
+      , $.clear_type
     )
     , uint_type: $ => seq(
       choice('Unsigned', $._UN)
@@ -1593,6 +1607,9 @@ module.exports = grammar({
     , string_type: $ => 'String'
     , clock_type: $ => 'Clock'
     , reset_type: $ => 'Reset'
+    // The flush signal of registers and memories (docs 07-typesystem.md
+    // "Clear"): bound by type like `Clock`/`Reset`.
+    , clear_type: $ => 'Clear'
     // The sized type words, reserved (see `identifier`).
     , _UN: $ => token(/U[0-9]+/)
     , _SN: $ => token(/S[0-9]+/)
@@ -1610,7 +1627,7 @@ module.exports = grammar({
     // position admits both a type and a value, `U8(` continues the
     // constrained `uint_type`/`sint_type`.
     , _type_word_name: $ => prec(-1, alias(choice(
-      $._UN, $._SN, 'Unsigned', 'Signed', 'Bool', 'String', 'Clock', 'Reset'
+      $._UN, $._SN, 'Unsigned', 'Signed', 'Bool', 'String', 'Clock', 'Reset', 'Clear'
     ), $.identifier))
     // The conversion call `U8(x)` / `Bool(y)` in value position: a
     // `function_call_expression` whose callee is the type word. Its result is
@@ -1640,7 +1657,7 @@ module.exports = grammar({
         // MINUS those spellings: a word led by any letter but U/S, or a `U`/`S`
         // alone or followed by something other than only ASCII digits (`U`,
         // `Sx`, `U8x`, `S_0`, `U4é`). The other type words (`Unsigned`,
-        // `Signed`, `Bool`, `String`, `Clock`, `Reset`) are excluded through
+        // `Signed`, `Bool`, `String`, `Clock`, `Reset`, `Clear`) are excluded through
         // `reserved` below. prpparse lexer.cpp (is_type_word) reserves the same
         // words.
         /[^\P{L}US][\p{L}\p{Nd}_]*/

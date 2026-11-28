@@ -183,7 +183,7 @@ static bool scan_comment(TSLexer *lexer) {
 // become a FIELD_WORD.
 static const char *const reserved_words[] = {
     "import", "as",     "break", "continue", "return",   "if",   "elif",  "else",   "unique", "for",
-    "in",     "while",  "loop",  "match",    "test",     "formal", "type", "impl",  "enum",  "ref",
+    "in",     "while",  "loop",  "match",    "try",      "test",   "formal", "type", "impl",  "enum",  "ref",
     "pub",    "comptime", "fluid", "const",  "mut",      "reg",  "wire",  "stage",  "wrap",  "sat",
     "comb",   "mod",    "pipe",  "sext",     "zext",     "not",  "and",   "or",     "implies", "has",
     "case",   "does",   "equals", "true",    "false",

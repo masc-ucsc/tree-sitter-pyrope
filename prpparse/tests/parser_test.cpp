@@ -1223,3 +1223,41 @@ TEST(Parser, SynthesisAttributeKeysAndTupleDefaults) {
   EXPECT_NE(sexp(source).find("dot_expression"), std::string::npos);
   EXPECT_FALSE(parses("mut v::[synth..color=1] = 0"));
 }
+
+// 3f-fluid: `try { ... } [else { ... }]` is the abort scope of a fluid body. A
+// statement only; `try` is a reserved word (mirrors test/corpus/try_statement.txt).
+TEST(Parser, TryStatement) {
+  EXPECT_TRUE(parses("fluid regfile(r1addr:U5, waddr:U5, wdata:U64) -> (r1:U64) {\n  reg data:[32]U64 = nil\n"
+                     "  try { r1 = data[r1addr] }\n  try { data[waddr] = wdata }\n}\n"));
+  const std::string both = "fluid one2two(inp:U64) -> (o1:U64, o2:U64) {\n  try {\n    o1 = inp\n  } else {\n    o2 = inp\n  }\n}\n";
+  EXPECT_TRUE(parses(both));
+  EXPECT_NE(sexp(both).find("try_statement"), std::string::npos);
+  // `else` on the next line, like an `if`
+  EXPECT_TRUE(parses("fluid f(a:U8) -> (o:U8, p:U8) {\n  try {\n    o = a\n  }\n  else {\n    p = a\n  }\n}\n"));
+  // nests, and holds any statement
+  EXPECT_TRUE(parses("fluid f(a:U8, b:U8) -> (o:U8, p:U8) {\n  try {\n    if a.[valid] { o = a }\n"
+                     "    try { p = b } else { b.[retry] = true }\n  }\n}\n"));
+  // reserved: never a bound name; a backticked `try` is an ordinary name
+  EXPECT_TRUE(parses("mut `try` = 1\nconst y = `try` + 1\n"));
+  for (const char* src : {"mut try = 1\n", "comb f(try:U8) -> (o:U8) { o = try }\n", "const y = try { 1 }\n", "try o = a\n",
+                          "try { o = a } else p = a\n"}) {
+    EXPECT_FALSE(parses(src)) << src;
+  }
+}
+
+// 3f-fluid: `Clear` is a reserved type word like `Clock`/`Reset` (mirrors
+// test/corpus/clear_type.txt); lowercase `clear` stays an ordinary name.
+TEST(Parser, ClearTypeWord) {
+  const std::string unit = "mod unit(clk:Clock, rst:Reset, flush:Clear, d:U8) -> (q:U8@[0]) {\n"
+                           "  reg r:U8:[clear_pin=false] = 0\n  reg t:U8 = nil\n  if flush { t = nil }\n  r = d\n  q = r\n}\n"
+                           "type Flush = Clear\n";
+  EXPECT_TRUE(parses(unit));
+  EXPECT_NE(sexp(unit).find("clear_type"), std::string::npos);
+  EXPECT_TRUE(parses("cassert(x does Clear)\nconst c = Clear(a or b)\nconst w = Clear.[bits]\n"));
+  EXPECT_TRUE(parses("const clear = a or b\nconst u = cnt(en=en, clear=clear)\nfluid resp = div(req, clear=kill)\n"));
+  EXPECT_TRUE(parses("const `Clear` = 3\nconst y = `Clear` + 1\n"));
+  for (const char* src : {"const Clear = 3\n", "mod m(Clear:Bool) -> (q:Bool@[0]) { q = false }\n", "const y = x.Clear\n"}) {
+    EXPECT_FALSE(parses(src)) << src;
+  }
+  EXPECT_EQ(diag_of("const Clear = 1\n").code, "reserved-type-name");
+}

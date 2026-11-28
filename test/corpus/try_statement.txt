@@ -1,0 +1,321 @@
+================================================================================
+Try: a block alone is the abort scope of a fluid body
+================================================================================
+
+fluid regfile(r1addr:U5, waddr:U5, wdata:U64) -> (r1:U64) {
+  reg data:[32]U64 = nil
+  try { r1 = data[r1addr] }
+  try { data[waddr] = wdata }
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (fluid_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (assignment
+        (var_or_let_or_reg
+          (reg_decl))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (array_type
+              (array_length
+                (constant
+                  (integer_literal)))
+              (uint_type))))
+        (assignment_operator
+          (assign))
+        (identifier))
+      (try_statement
+        (scope_statement
+          (assignment
+            (identifier)
+            (assignment_operator
+              (assign))
+            (member_selection
+              (identifier)
+              (select
+                (identifier))))))
+      (try_statement
+        (scope_statement
+          (assignment
+            (member_selection
+              (identifier)
+              (select
+                (identifier)))
+            (assignment_operator
+              (assign))
+            (identifier)))))))
+
+================================================================================
+Try: the else block runs when the try block aborts
+================================================================================
+
+fluid one2two(inp:U64) -> (o1:U64, o2:U64) {
+  try {
+    o1 = inp
+  } else {
+    o2 = inp
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (fluid_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (try_statement
+        (scope_statement
+          (assignment
+            (identifier)
+            (assignment_operator
+              (assign))
+            (identifier)))
+        (scope_statement
+          (assignment
+            (identifier)
+            (assignment_operator
+              (assign))
+            (identifier)))))))
+
+================================================================================
+Try: else may start on the next line, like an if
+================================================================================
+
+fluid f(a:U8) -> (o:U8, p:U8) {
+  try {
+    o = a
+  }
+  else {
+    p = a
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (fluid_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (try_statement
+        (scope_statement
+          (assignment
+            (identifier)
+            (assignment_operator
+              (assign))
+            (identifier)))
+        (scope_statement
+          (assignment
+            (identifier)
+            (assignment_operator
+              (assign))
+            (identifier)))))))
+
+================================================================================
+Try: nests and holds any statement
+================================================================================
+
+fluid f(a:U8, b:U8) -> (o:U8, p:U8) {
+  try {
+    if a.[valid] { o = a }
+    try { p = b } else { b.[retry] = true }
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (fluid_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (try_statement
+        (scope_statement
+          (if_expression
+            (attribute_read
+              (identifier)
+              (attribute_list
+                (identifier)))
+            (scope_statement
+              (assignment
+                (identifier)
+                (assignment_operator
+                  (assign))
+                (identifier))))
+          (try_statement
+            (scope_statement
+              (assignment
+                (identifier)
+                (assignment_operator
+                  (assign))
+                (identifier)))
+            (scope_statement
+              (assignment
+                (attribute_read
+                  (identifier)
+                  (attribute_list
+                    (identifier)))
+                (assignment_operator
+                  (assign))
+                (constant
+                  (bool_literal))))))))))
+
+================================================================================
+Try: a backticked `try` is an ordinary name
+================================================================================
+
+mut `try` = 1
+const y = `try` + 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (mut_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_other_op
+        (op_add))
+      (constant
+        (integer_literal)))))
+
+================================================================================
+Try: reserved, so it can not be bound
+:error
+================================================================================
+
+mut try = 1
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Try: can not name a parameter
+:error
+================================================================================
+
+comb f(try:U8) -> (o:U8) { o = try }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Try: a statement, never a value
+:error
+================================================================================
+
+const y = try { 1 }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Try: needs a block
+:error
+================================================================================
+
+try o = a
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Try: else needs a block
+:error
+================================================================================
+
+try { o = a } else p = a
+
+--------------------------------------------------------------------------------
+
+(ERROR)

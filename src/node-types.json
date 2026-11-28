@@ -46,6 +46,10 @@
             "named": true
           },
           {
+            "type": "clear_type",
+            "named": true
+          },
+          {
             "type": "clock_type",
             "named": true
           },
@@ -459,6 +463,10 @@
           },
           {
             "type": "bool_type",
+            "named": true
+          },
+          {
+            "type": "clear_type",
             "named": true
           },
           {
@@ -1369,6 +1377,11 @@
     "fields": {}
   },
   {
+    "type": "clear_type",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "clock_type",
     "named": true,
     "fields": {}
@@ -1588,6 +1601,10 @@
         },
         {
           "type": "timed_identifier",
+          "named": true
+        },
+        {
+          "type": "try_statement",
           "named": true
         },
         {
@@ -2347,6 +2364,10 @@
           },
           {
             "type": "bool_type",
+            "named": true
+          },
+          {
+            "type": "clear_type",
             "named": true
           },
           {
@@ -3649,6 +3670,10 @@
           "named": true
         },
         {
+          "type": "try_statement",
+          "named": true
+        },
+        {
           "type": "tuple",
           "named": true
         },
@@ -4571,6 +4596,32 @@
     }
   },
   {
+    "type": "try_statement",
+    "named": true,
+    "fields": {
+      "code": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "scope_statement",
+            "named": true
+          }
+        ]
+      },
+      "else_code": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "scope_statement",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "tuple",
     "named": true,
     "fields": {
@@ -5007,6 +5058,10 @@
             "named": true
           },
           {
+            "type": "clear_type",
+            "named": true
+          },
+          {
             "type": "clock_type",
             "named": true
           },
@@ -5064,6 +5119,10 @@
           },
           {
             "type": "bool_type",
+            "named": true
+          },
+          {
+            "type": "clear_type",
             "named": true
           },
           {
@@ -5238,6 +5297,10 @@
           },
           {
             "type": "bool_type",
+            "named": true
+          },
+          {
+            "type": "clear_type",
             "named": true
           },
           {
@@ -5717,6 +5780,10 @@
     "named": false
   },
   {
+    "type": "Clear",
+    "named": false
+  },
+  {
     "type": "Clock",
     "named": false
   },
@@ -6131,6 +6198,10 @@
   },
   {
     "type": "true",
+    "named": false
+  },
+  {
+    "type": "try",
     "named": false
   },
   {

@@ -473,7 +473,7 @@ static bool is_reserved_word(std::string_view w) {
       "else",    "enum",    "equals", "false",  "fluid",  "for",      "formal", "has",      "if",     "impl",
       "implies", "import",  "in",     "loop",   "match",  "mod",      "mut",    "nil",      "not",    "or",
       "pipe",    "pub",     "ref",    "reg",    "return", "sat",      "sext",   "stage",    "step",   "test",
-      "tick",    "true",    "type",   "unique", "while",  "wire",     "wrap",   "zext"};
+      "tick",    "true",    "try",    "type",   "unique", "while",  "wire",     "wrap",   "zext"};
   return words.contains(w);
 }
 
@@ -510,7 +510,7 @@ static bool bare_word_is_identifier(std::string_view w) {
 }
 
 // A built-in type word: `U` or `S` followed by ASCII digits only (`U4`,
-// `S20`), or `Unsigned`, `Signed`, `Bool`, `String`, `Clock`, `Reset`. These
+// `S20`), or `Unsigned`, `Signed`, `Bool`, `String`, `Clock`, `Reset`, `Clear`. These
 // are RESERVED in the grammar and in prpparse (token.hpp is_type_word): a bare
 // `U4` is always the type, and `` `U4` `` is an ordinary name (never the type)
 // in every position.
@@ -518,7 +518,8 @@ static bool is_type_word(std::string_view w) {
   if (w.size() >= 2 && (w[0] == 'U' || w[0] == 'S') &&
       std::all_of(w.begin() + 1, w.end(), [](char c) { return c >= '0' && c <= '9'; }))
     return true;
-  return w == "Unsigned" || w == "Signed" || w == "Bool" || w == "String" || w == "Clock" || w == "Reset";
+  return w == "Unsigned" || w == "Signed" || w == "Bool" || w == "String" || w == "Clock" || w == "Reset" ||
+         w == "Clear";
 }
 
 // A reserved placeholder spelling (grammar.js `_reserved_placeholder_word`):
@@ -938,6 +939,9 @@ bool print__statement(TSNode node, PrpfmtState &st, TSNode prev_node, bool is_in
     case sym_loop_statement:
       print_loop_statement(node, st);
       break;
+    case sym_try_statement:
+      print_try_statement(node, st);
+      break;
     case sym_scope_statement:
       print_scope_statement(node, st, is_inline);
       break;
@@ -1326,7 +1330,7 @@ static bool is_statement_symbol(TSSymbol symbol) {
     case sym_for_statement: case sym_while_statement: case sym_loop_statement: case sym_enum_assignment:
     case sym_type_statement: case sym_import_statement: case sym_step_statement: case sym_tick_statement:
     case sym_test_statement: case sym_formal_statement: case sym_impl_statement: case anon_sym_wrap:
-    case anon_sym_sat:
+    case anon_sym_sat: case sym_try_statement:
       return true;
     default:
       return false;
@@ -2654,6 +2658,47 @@ void print_loop_statement(TSNode node, PrpfmtState &st) {
         break;
       case sym_scope_statement:
         emit_anchor_off(st); // Kill condition anchor before block
+        emit_space(st);
+        st.header_comments = std::move(deferred);
+        deferred.clear();
+        print_scope_statement(child, st, false);
+        break;
+      case sym_comment:
+        if (st.fmt_on && precedes_block(child)) deferred.push_back(child);
+        else print_comment(child, st, false);
+        break;
+      default:
+        if (!ts_node_is_named(child)) {
+          emit_node_text(child, st);
+        }
+        break;
+    }
+  }
+  emit_group_end(st);
+}
+
+// `try { ... } [else { ... }]` — the abort scope of a fluid body (mirrors
+// loop_statement, plus the optional `else` block of an if).
+void print_try_statement(TSNode node, PrpfmtState &st) {
+  std::vector<TSNode> deferred;  // comments before an Allman `{`
+  emit_group_start(st, false, false);
+  uint32_t child_count = ts_node_child_count(node);
+
+  for (uint32_t i = 0; i < child_count; i++) {
+    TSNode child = ts_node_child(node, i);
+    TSSymbol symbol = grammar_symbol_of(child);
+
+    switch (symbol) {
+      case anon_sym_try:
+        emit_token(st, "try");
+        break;
+      case anon_sym_else:
+        emit_anchor_off(st);
+        emit_space(st);
+        emit_token(st, "else");
+        break;
+      case sym_scope_statement:
+        emit_anchor_off(st);
         emit_space(st);
         st.header_comments = std::move(deferred);
         deferred.clear();
@@ -4419,6 +4464,7 @@ void print__type(TSNode node, PrpfmtState &st) {
     case sym_string_type:
     case sym_clock_type:
     case sym_reset_type:
+    case sym_clear_type:
     case sym__primitive_type:
       print__primitive_type(node, st);
       break;
@@ -4712,6 +4758,7 @@ void print__primitive_type(TSNode node, PrpfmtState &st) {
     case sym_bool_type:
     case sym_clock_type:
     case sym_reset_type:
+    case sym_clear_type:
       print_bool_type(node, st);  // a bare keyword
       break;
     default:
@@ -4849,6 +4896,7 @@ void print_typed_identifier(TSNode node, PrpfmtState &st) {
       case sym_string_type:
       case sym_clock_type:
       case sym_reset_type:
+      case sym_clear_type:
       case sym_array_type:
       case sym_lambda_type:
         print__type(child, st);

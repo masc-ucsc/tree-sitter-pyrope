@@ -663,6 +663,7 @@ Ast* Parser::parse_statement() {
       case Keyword::kw_while: return parse_while();
       case Keyword::kw_for:   return parse_for();
       case Keyword::kw_loop:  return parse_loop();
+      case Keyword::kw_try:   return parse_try();
       case Keyword::kw_tick:  return parse_tick_statement();
       case Keyword::kw_step:  return parse_step_statement();
       case Keyword::kw_test:  return parse_test();
@@ -848,6 +849,22 @@ Ast* Parser::parse_loop() {
   l->add(parse_scope(), Field::f_code);
   finish(l, start);
   return l;
+}
+
+// `try { stmts } [else { stmts }]` — the abort scope of a `fluid` body
+// (grammar.js `try_statement`; docs 06d-fluid.md "try blocks"). The block is
+// atomic: when a statement in it would wait, the block is undone and the
+// optional `else` block runs instead. A statement only, never a value; the
+// parser accepts it in any body (lhd restricts it to `fluid`). Block -> f_code,
+// else block -> f_else_code.
+Ast* Parser::parse_try() {
+  uint32_t start = cur().start_byte;
+  advance();  // try
+  Ast* t = node(Kind::try_statement, start);
+  t->add(parse_scope(), Field::f_code);
+  if (accept_kw(Keyword::kw_else)) t->add(parse_scope(), Field::f_else_code);
+  finish(t, start);
+  return t;
 }
 
 // `tick N { stmts }` — a non-unrolling, cycle-driven loop usable only inside a
@@ -3084,8 +3101,8 @@ Ast* Parser::parse_generic_value() {
 // A type word in a TYPE position (grammar.js `_primitive_type`): `U<N>` and
 // `Unsigned` are a `uint_type`, `S<N>` and `Signed` a `sint_type` (both with an
 // optional constraint tuple: `Unsigned(bits=8, max=300)`), and `Bool`,
-// `String`, `Clock`, `Reset` the `bool_type`/`string_type`/`clock_type`/
-// `reset_type` leaves.
+// `String`, `Clock`, `Reset`, `Clear` the `bool_type`/`string_type`/
+// `clock_type`/`reset_type`/`clear_type` leaves.
 Ast* Parser::parse_primitive_type() {
   uint32_t         start = cur().start_byte;
   std::string_view w     = cur().text;
@@ -3099,6 +3116,8 @@ Ast* Parser::parse_primitive_type() {
     k = Kind::clock_type;
   } else if (w == "Reset") {
     k = Kind::reset_type;
+  } else if (w == "Clear") {
+    k = Kind::clear_type;
   } else {
     k     = (w == "Unsigned" || w[0] == 'U') ? Kind::uint_type : Kind::sint_type;
     sized = true;

@@ -25,12 +25,13 @@
   (string_type)
   (clock_type)
   (reset_type)
+  (clear_type)
 ] @type.builtin
 
 ; A type word used as a value (`x does U8`, the conversion call `U8(x)`,
 ; `U8.[max]`) is an `identifier` node spelled like the reserved type word.
 ((identifier) @type.builtin
-  (#match? @type.builtin "^([US][0-9]+|Unsigned|Signed|Bool|String|Clock|Reset)$"))
+  (#match? @type.builtin "^([US][0-9]+|Unsigned|Signed|Bool|String|Clock|Reset|Clear)$"))
 
 [
   (expression_type)
@@ -90,6 +91,8 @@
 ] @keyword.repeat
 
 "return" @keyword.return
+
+"try" @keyword.exception
 
 [
   "import" "as"

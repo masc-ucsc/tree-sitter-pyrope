@@ -49,7 +49,7 @@ inline std::string_view keyword_spelling(Keyword k) {
 
 // The built-in type words: `U<N>` / `S<N>` (`U` or `S` followed by one or
 // more ASCII digits only: `U1`, `U8`, `S20`), `Unsigned`, `Signed`, `Bool`,
-// `String`, `Clock`, `Reset`. These spellings are RESERVED (lexed as
+// `String`, `Clock`, `Reset`, `Clear`. These spellings are RESERVED (lexed as
 // Token_kind::type_word, never as an identifier; grammar.js agrees), so `U4`
 // can not name a variable, port, parameter or field -- `` `U4` `` can. The old
 // lowercase spellings (`u8`, `s2`, `i32`, `bool`, `unsigned`, ...) are ORDINARY
@@ -61,7 +61,7 @@ inline bool is_type_word(std::string_view s) {
     for (size_t i = 1; i < s.size() && digits; ++i) digits = s[i] >= '0' && s[i] <= '9';
     if (digits) return true;
   }
-  return s == "Unsigned" || s == "Signed" || s == "Bool" || s == "String" || s == "Clock" || s == "Reset";
+  return s == "Unsigned" || s == "Signed" || s == "Bool" || s == "String" || s == "Clock" || s == "Reset" || s == "Clear";
 }
 
 // Returns the Keyword id for a word spelling, or Keyword::none.

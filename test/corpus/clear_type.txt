@@ -1,0 +1,252 @@
+================================================================================
+Clear: a type word in type positions, like Clock and Reset
+================================================================================
+
+mod unit(clk:Clock, rst:Reset, flush:Clear, d:U8) -> (q:U8@[0]) {
+  reg r:U8:[clear_pin=false] = 0
+  reg t:U8 = nil
+  if flush { t = nil }
+  r = d
+  q = r
+}
+type Flush = Clear
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (mod_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (clock_type)))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (reset_type)))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (clear_type)))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)
+            (timing_slot
+              (constant
+                (integer_literal)))))))
+    (scope_statement
+      (assignment
+        (var_or_let_or_reg
+          (reg_decl))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)
+            (attribute_sq
+              (attribute_assignment
+                (identifier)
+                (constant
+                  (bool_literal))))))
+        (assignment_operator
+          (assign))
+        (constant
+          (integer_literal)))
+      (assignment
+        (var_or_let_or_reg
+          (reg_decl))
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))
+        (assignment_operator
+          (assign))
+        (identifier))
+      (if_expression
+        (identifier)
+        (scope_statement
+          (assignment
+            (identifier)
+            (assignment_operator
+              (assign))
+            (identifier))))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))))
+  (type_statement
+    (identifier)
+    (clear_type)))
+
+================================================================================
+Clear: as a value it is an identifier node (does, conversion call, attribute read)
+================================================================================
+
+cassert(x does Clear)
+const c = Clear(a or b)
+const w = Clear.[bits]
+
+--------------------------------------------------------------------------------
+
+(description
+  (function_call_expression
+    (identifier)
+    (arg_tuple
+      (expression_item
+        (identifier)
+        (binary_compare_op
+          (op_does))
+        (identifier))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (expression_item
+          (identifier)
+          (binary_logical_op
+            (op_log_or))
+          (identifier)))))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (attribute_read
+      (identifier)
+      (attribute_list
+        (identifier)))))
+
+================================================================================
+Clear: lowercase `clear` is an ordinary name and a named argument
+================================================================================
+
+const clear = a or b
+const u = cnt(en=en, clear=clear)
+fluid resp = div(req, clear=kill)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_logical_op
+        (op_log_or))
+      (identifier)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (arg_assignment
+          (identifier)
+          (identifier))
+        (arg_assignment
+          (identifier)
+          (identifier)))))
+  (assignment
+    (var_or_let_or_reg
+      (fluid_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (identifier)
+        (arg_assignment
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Clear: a backticked `Clear` is an ordinary name
+================================================================================
+
+const `Clear` = 3
+const y = `Clear` + 1
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_other_op
+        (op_add))
+      (constant
+        (integer_literal)))))
+
+================================================================================
+Clear: reserved, so it can not be bound
+:error
+================================================================================
+
+const Clear = 3
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Clear: can not name a port
+:error
+================================================================================
+
+mod m(Clear:Bool) -> (q:Bool@[0]) { q = false }
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Clear: can not name a field
+:error
+================================================================================
+
+const y = x.Clear
+
+--------------------------------------------------------------------------------
+
+(ERROR)

@@ -461,7 +461,7 @@ them would change how the source lexes or what it means: any other character
 letters/digits: `` `_0` ``, `` `_12` ``, `` `_1a` ``), a keyword of the grammar or of prpparse's lexer
 (`` `in` ``, `` `stage` ``, `` `else` ``), a type word (`` `U4` ``,
 `` `S20` ``, `` `Unsigned` ``, `` `Signed` ``, `` `Bool` ``, `` `String` ``,
-`` `Clock` ``, `` `Reset` ``: every `U<N>`/`S<N>` and those six words are
+`` `Clock` ``, `` `Reset` ``, `` `Clear` ``: every `U<N>`/`S<N>` and those seven words are
 reserved, so the bare `U4` is always the type and `` `U4` `` an ordinary
 name),
 and `` `true` ``/`` `false` ``/`` `nil` `` (lhd reads the bare words as the
@@ -480,7 +480,7 @@ The old lowercase type spellings (`u`/`s`/`i` followed by digits such as
 ORDINARY names (owner ruling 2026-09-30): bare they format as written, and a
 backticked spelling LOSES its backticks (`` `u8` `` prints `u8`). Only the exact
 new type words (`U<N>`, `S<N>`, `Unsigned`, `Signed`, `Bool`, `String`, `Clock`,
-`Reset`) and keywords keep them. The "`u8` was renamed `U8`" diagnostic belongs
+`Reset`, `Clear`) and keywords keep them. The "`u8` was renamed `U8`" diagnostic belongs
 to lhd, not the formatter.
 
 Block comments: a block comment always has whitespace on both sides, a space

@@ -150,6 +150,7 @@ void print_match_expression(TSNode node, PrpfmtState &st, bool is_inline);
 void print_for_statement(TSNode node, PrpfmtState &st);
 void print_while_statement(TSNode node, PrpfmtState &st);
 void print_loop_statement(TSNode node, PrpfmtState &st);
+void print_try_statement(TSNode node, PrpfmtState &st);
 void print_control_statement(TSNode node, PrpfmtState &st);
 void print_return_statement(TSNode node, PrpfmtState &st);
 void print_break_statement(TSNode node, PrpfmtState &st);

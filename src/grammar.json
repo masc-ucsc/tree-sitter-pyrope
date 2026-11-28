@@ -124,6 +124,10 @@
             "name": "loop_statement"
           },
           {
+            "type": "SYMBOL",
+            "name": "try_statement"
+          },
+          {
             "type": "SEQ",
             "members": [
               {
@@ -953,6 +957,52 @@
               "type": "SYMBOL",
               "name": "scope_statement"
             }
+          }
+        ]
+      }
+    },
+    "try_statement": {
+      "type": "PREC",
+      "value": "statement",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "try"
+          },
+          {
+            "type": "FIELD",
+            "name": "code",
+            "content": {
+              "type": "SYMBOL",
+              "name": "scope_statement"
+            }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "else"
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "else_code",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "scope_statement"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -7035,6 +7085,10 @@
         {
           "type": "SYMBOL",
           "name": "reset_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "clear_type"
         }
       ]
     },
@@ -7122,6 +7176,10 @@
       "type": "STRING",
       "value": "Reset"
     },
+    "clear_type": {
+      "type": "STRING",
+      "value": "Clear"
+    },
     "_UN": {
       "type": "TOKEN",
       "content": {
@@ -7182,6 +7240,10 @@
             {
               "type": "STRING",
               "value": "Reset"
+            },
+            {
+              "type": "STRING",
+              "value": "Clear"
             }
           ]
         },
@@ -8002,6 +8064,10 @@
       },
       {
         "type": "STRING",
+        "value": "Clear"
+      },
+      {
+        "type": "STRING",
         "value": "tick"
       },
       {
@@ -8037,6 +8103,10 @@
       {
         "type": "STRING",
         "value": "Reset"
+      },
+      {
+        "type": "STRING",
+        "value": "Clear"
       },
       {
         "type": "SYMBOL",
@@ -8097,6 +8167,10 @@
       {
         "type": "STRING",
         "value": "match"
+      },
+      {
+        "type": "STRING",
+        "value": "try"
       },
       {
         "type": "STRING",
