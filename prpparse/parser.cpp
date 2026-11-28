@@ -571,10 +571,35 @@ bool Parser::looks_like_lambda() {
         ++pos_;
       } while (depth > 0);
     }
-    // fluid_lambda: name '(' ... ; fluid declaration: storage/typed_identifier
-    if (cur().kind == Token_kind::ident && !is_decl_keyword(cur()) &&
-        peek(1).kind == Token_kind::lparen) {
-      result = true;
+    // fluid_lambda: name [<generics>] [::[attrs]] '(' ... (the same header as
+    // comb/mod/pipe, see parse_function_definition_decl); fluid declaration:
+    // storage/typed_identifier, whose name is followed by ':' / '::[..] =' / '='
+    // and never by a '('.
+    if (cur().kind == Token_kind::ident && !is_decl_keyword(cur())) {
+      ++pos_;
+      if (at(Token_kind::lt)) {  // <generics>: skip to the matching '>' (parens and brackets nest)
+        int angle = 0;
+        int nest  = 0;
+        do {
+          if (eof()) break;
+          if (at(Token_kind::lparen) || at(Token_kind::lbracket)) ++nest;
+          else if (at(Token_kind::rparen) || at(Token_kind::rbracket)) --nest;
+          else if (nest == 0 && at(Token_kind::lt)) ++angle;
+          else if (nest == 0 && at(Token_kind::gt)) --angle;
+          ++pos_;
+        } while (angle > 0);
+      }
+      if (at(Token_kind::coloncolon) && peek(1).kind == Token_kind::lbracket) {  // ::[attrs]
+        ++pos_;
+        int depth = 0;
+        do {
+          if (eof()) break;
+          if (at(Token_kind::lbracket)) ++depth;
+          else if (at(Token_kind::rbracket)) --depth;
+          ++pos_;
+        } while (depth > 0);
+      }
+      result = at(Token_kind::lparen);
     }
   }
   pos_ = save;

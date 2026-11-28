@@ -1,0 +1,287 @@
+================================================================================
+Fluid lambda: attributes follow the name, as on comb/mod/pipe
+================================================================================
+
+fluid div_ip::[fluidcheck=false](req:U8) -> (resp:U8) {
+  const m = ext_div(start=req.[valid], a=req)
+  req.[retry] = !m.ready
+  resp = m.q
+  resp.[valid] = m.done
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (fluid_lambda)
+    (identifier)
+    (function_definition_decl
+      (attribute_sq
+        (attribute_assignment
+          (identifier)
+          (constant
+            (bool_literal))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (assignment
+        (var_or_let_or_reg
+          (const_decl))
+        (identifier)
+        (assignment_operator
+          (assign))
+        (function_call_expression
+          (identifier)
+          (arg_tuple
+            (arg_assignment
+              (identifier)
+              (attribute_read
+                (identifier)
+                (attribute_list
+                  (identifier))))
+            (arg_assignment
+              (identifier)
+              (identifier)))))
+      (assignment
+        (attribute_read
+          (identifier)
+          (attribute_list
+            (identifier)))
+        (assignment_operator
+          (assign))
+        (unary_expression
+          (op_log_not)
+          (dot_expression
+            (identifier)
+            (identifier))))
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (dot_expression
+          (identifier)
+          (identifier)))
+      (assignment
+        (attribute_read
+          (identifier)
+          (attribute_list
+            (identifier)))
+        (assignment_operator
+          (assign))
+        (dot_expression
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Fluid lambda: generics, then attributes
+================================================================================
+
+fluid f<T>(a:T) -> (r:T) { r = a }
+fluid g<T=U8, N=(W*2)>::[fluidcheck=false](a:T) -> (r:T) { r = a }
+pub fluid h::[fluidcheck=false](a:U8) -> (r:U8) { r = a }
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (fluid_lambda)
+    (identifier)
+    (function_definition_decl
+      (typed_identifier_list
+        (typed_identifier
+          (identifier)))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (expression_type
+              (identifier)))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (expression_type
+              (identifier))))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))))
+  (lambda
+    (fluid_lambda)
+    (identifier)
+    (function_definition_decl
+      (typed_identifier_list
+        (typed_identifier
+          (identifier)
+          (uint_type))
+        (typed_identifier
+          (identifier)
+          (expression_type
+            (tuple
+              (expression_item
+                (identifier)
+                (binary_times_op
+                  (op_mul))
+                (constant
+                  (integer_literal)))))))
+      (attribute_sq
+        (attribute_assignment
+          (identifier)
+          (constant
+            (bool_literal))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (expression_type
+              (identifier)))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (expression_type
+              (identifier))))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier))))
+  (lambda
+    (pub_modifier)
+    (fluid_lambda)
+    (identifier)
+    (function_definition_decl
+      (attribute_sq
+        (attribute_assignment
+          (identifier)
+          (constant
+            (bool_literal))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier)))))
+
+================================================================================
+Fluid lambda: a config bracket and attributes together
+================================================================================
+
+fluid[lat=1..=70] fpu::[fluidcheck=false](req:U8) -> (resp:U8) { resp = req }
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (fluid_lambda
+      (attribute_sq
+        (attribute_assignment
+          (identifier)
+          (expression_item
+            (constant
+              (integer_literal))
+            (binary_other_op
+              (op_range_inclusive))
+            (constant
+              (integer_literal))))))
+    (identifier)
+    (function_definition_decl
+      (attribute_sq
+        (attribute_assignment
+          (identifier)
+          (constant
+            (bool_literal))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (uint_type)))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier)))))
+
+================================================================================
+Fluid declaration: an attribute on the declared name is still a declaration
+================================================================================
+
+fluid x::[tag=1] = f(y)
+fluid mut z::[tag=1] = f(y)
+fluid resp = fpu(req)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (fluid_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (attribute_sq
+          (attribute_assignment
+            (identifier)
+            (constant
+              (integer_literal))))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (identifier))))
+  (assignment
+    (var_or_let_or_reg
+      (fluid_decl)
+      (mut_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (attribute_sq
+          (attribute_assignment
+            (identifier)
+            (constant
+              (integer_literal))))))
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (identifier))))
+  (assignment
+    (var_or_let_or_reg
+      (fluid_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (function_call_expression
+      (identifier)
+      (arg_tuple
+        (identifier)))))

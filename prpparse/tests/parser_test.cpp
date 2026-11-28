@@ -1261,3 +1261,27 @@ TEST(Parser, ClearTypeWord) {
   }
   EXPECT_EQ(diag_of("const Clear = 1\n").code, "reserved-type-name");
 }
+
+// A `fluid` lambda takes the same header as comb/mod/pipe: name, optional
+// <generics>, optional ::[attrs] (`fluidcheck=false` is the raw-body escape
+// hatch, docs 06d-fluid.md), then the argument list. A `fluid` DECLARATION keeps
+// its meaning: its name is followed by ':' / '::[..] =' / '=', never by '('.
+// Mirrors test/corpus/fluid_lambda_header.txt.
+TEST(Parser, FluidLambdaHeader) {
+  for (const char* src :
+       {"fluid f(a:U8) -> (r:U8) { r = a }\n", "fluid f::[fluidcheck=false](a:U8) -> (r:U8) { r = a }\n",
+        "fluid f<T>(a:T) -> (r:T) { r = a }\n", "fluid f<T=U8, N=(W*2)>(a:T) -> (r:T) { r = a }\n",
+        "fluid f<T>::[fluidcheck=false](a:T) -> (r:T) { r = a }\n",
+        "pub fluid f::[fluidcheck=false](a:U8) -> (r:U8) { r = a }\n",
+        "fluid[lat=1..=70] fpu::[fluidcheck=false](req:U8) -> (resp:U8) { resp = req }\n"}) {
+    EXPECT_TRUE(parses(src)) << src;
+    EXPECT_NE(sexp(src).find("fluid_lambda"), std::string::npos) << src;
+  }
+  // declarations stay declarations
+  for (const char* src : {"fluid resp = fpu(req)\n", "fluid mut req:U8 = nil\n", "fluid stage[1] t = a\n",
+                          "fluid x::[tag=1] = f(y)\n", "fluid mut x::[tag=1] = f(y)\n"}) {
+    EXPECT_TRUE(parses(src)) << src;
+    EXPECT_EQ(sexp(src).find("fluid_lambda"), std::string::npos) << src;
+    EXPECT_NE(sexp(src).find("fluid_decl"), std::string::npos) << src;
+  }
+}
