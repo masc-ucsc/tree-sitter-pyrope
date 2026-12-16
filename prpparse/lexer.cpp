@@ -159,7 +159,11 @@ uint32_t m_octal(const char* b, uint32_t n, uint32_t i) {
 uint32_t m_binary(const char* b, uint32_t n, uint32_t i) {
   if (b[i] != '0') return i;
   uint32_t j = i + 1;
-  // Binary literals require explicit signedness, matching grammar.js.
+  // Consume only a complete fill. Leave longer patterns to invalid-binary-prefix.
+  if (n - i >= 3 && b[j] == 'b' && b[j + 1] == '?' &&
+      (n - i == 3 || (!is_digit(b[j + 2]) && b[j + 2] != '_' && b[j + 2] != '?'))) {
+    return i + 3;
+  }
   if (j >= n || !is_sign_letter(b[j])) return i;
   ++j;
   if (j >= n || !(b[j] == 'b' || b[j] == 'B')) return i;

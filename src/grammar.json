@@ -7466,8 +7466,17 @@
     "_binary_number": {
       "type": "TOKEN",
       "content": {
-        "type": "PATTERN",
-        "value": "0(s|S|u|U)(b|B)[0-1\\?][0-1_\\?]*"
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "0b?"
+          },
+          {
+            "type": "PATTERN",
+            "value": "0(s|S|u|U)(b|B)[0-1\\?][0-1_\\?]*"
+          }
+        ]
       }
     },
     "_negative_number": {

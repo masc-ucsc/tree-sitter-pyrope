@@ -59,7 +59,8 @@ TEST(Parser, BinaryLiteralsRequireSignedness) {
   for (const char* literal : {"0ub1100", "0sb1110", "0ub?1", "0sb1_?0", "-0ub1100", "-0sb1110", "0UB101", "0SB101", "0uB101", "0Sb101"}) {
     EXPECT_TRUE(parses(std::string("const x = ") + literal + "\n")) << literal;
   }
-  for (const char* literal : {"0b1100", "0B1100", "-0b1100", "-0B1100", "0b?1", "0B?1"}) {
+  EXPECT_TRUE(parses("mut x:U8 = 0b?\n"));
+  for (const char* literal : {"0b??", "0b1", "0b10?", "0B?", "0b?_", "0b1100", "0B1100", "-0b1100", "-0B1100", "0b?1", "0B?1"}) {
     EXPECT_FALSE(parses(std::string("const x = ") + literal + "\n")) << literal;
   }
 }

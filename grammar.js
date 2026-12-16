@@ -1727,8 +1727,8 @@ module.exports = grammar({
     , _hex_number: $ => token(/0(s|S|u|U)?(x|X)[0-9a-fA-F][0-9a-fA-F_]*/)
     , _decimal_number: $ => token(/0((s|S|u|U)?(d|D))?[0-9][0-9_]*/)
     , _octal_number: $ => token(/0(s|S|u|U)?(o|O)[0-7][0-7_]*/)
-    // Binary literals require explicit signedness: 0ub / 0sb, never 0b.
-    , _binary_number: $ => token(/0(s|S|u|U)(b|B)[0-1\?][0-1_\?]*/)
+    // Only the destination-sized unknown fill has no sign.
+    , _binary_number: $ => token(choice('0b?', /0(s|S|u|U)(b|B)[0-1\?][0-1_\?]*/))
     , _negative_number: $ => token(prec(2, choice(
       /-(0|[1-9][0-9_]*)[KMGT]?/
       , /-0(s|S|u|U)?(x|X)[0-9a-fA-F][0-9a-fA-F_]*/
