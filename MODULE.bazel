@@ -8,31 +8,26 @@ module(
     version = "0.1.0",
 )
 
-bazel_dep(name = "rules_cc", version = "0.2.19")
-bazel_dep(name = "apple_support", version = "2.12.0", repo_name = "build_bazel_apple_support")
+bazel_dep(name = "rules_cc", version = "0.2.31")
+bazel_dep(name = "apple_support", version = "2.14.0", repo_name = "build_bazel_apple_support")
 bazel_dep(name = "platforms", version = "1.1.0")
-bazel_dep(name = "bazel_skylib", version = "1.9.0")
-bazel_dep(name = "googletest", version = "1.17.0.bcr.2")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
+bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
 
-# HHDS — stores the parsed tree (Tree/Forest/Source_locator/attrs::srcid).
-# Pinned by git_override for CI; the local_path_override below is the active
-# form for local development (mirrors ../livehd2/MODULE.bazel style).
+# Fetch the same tree and assertion libraries as LiveHD in clean builds.
+# For local development, replace the overrides with local_path_override.
 bazel_dep(name = "hhds", version = "0.2.0")
-# git_override(
-#     module_name = "hhds",
-#     remote = "https://github.com/masc-ucsc/hhds.git",
-#     commit = "1a3b9f930699fd592143d6a3186b7cd6a72d7073",
-# )
-local_path_override(module_name = "hhds", path = "../hhds")
+git_override(
+    module_name = "hhds",
+    remote = "https://github.com/masc-ucsc/hhds.git",
+    commit = "bec90d026abed563b6af0d50c2bd771b38a16024",
+)
 
-# iassert — transitive dependency of hhds. hhds's own archive_override for it is
-# root-only (ignored when hhds is a dependency), so the root module must resolve
-# iassert itself. Use the local sibling checkout.
+# HHDS's own archive override applies only when HHDS is the root.
 bazel_dep(name = "iassert", version = "0.1.1")
-# archive_override(
-#     module_name = "iassert",
-#     integrity = "sha256-sMOp2bzYfLhVMYfFoliGIXKHAi3bZpTVTSD+2oXjMp8=",
-#     strip_prefix = "iassert-0460fbd8405a96b3615be425df9066eba835fcf0",
-#     urls = ["https://github.com/masc-ucsc/iassert/archive/0460fbd8405a96b3615be425df9066eba835fcf0.zip"],
-# )
-local_path_override(module_name = "iassert", path = "../iassert")
+archive_override(
+    module_name = "iassert",
+    integrity = "sha256-UdXsrNh06QH6PoOAyTxlD1HDyj1g3oZyRJcnY4/4ed0=",
+    strip_prefix = "iassert-5ad1ddb96d9ecce9f5269ce4b89ef1fa6d727a39",
+    urls = ["https://github.com/masc-ucsc/iassert/archive/5ad1ddb96d9ecce9f5269ce4b89ef1fa6d727a39.zip"],
+)
