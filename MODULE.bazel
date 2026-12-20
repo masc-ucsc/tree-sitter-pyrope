@@ -20,7 +20,7 @@ bazel_dep(name = "hhds", version = "0.2.0")
 git_override(
     module_name = "hhds",
     remote = "https://github.com/masc-ucsc/hhds.git",
-    commit = "bec90d026abed563b6af0d50c2bd771b38a16024",
+    commit = "a6504bb35d6d9631ea4d68bf2116c89191925558",
 )
 
 # HHDS's own archive override applies only when HHDS is the root.
