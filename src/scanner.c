@@ -4,6 +4,7 @@
  */
 
 #include "tree_sitter/parser.h"
+#include <string.h>
 #include <wctype.h>
 
 // Order must match `externals` in grammar.js.
@@ -14,7 +15,9 @@
 // a lambda's body `{` may follow (grammar.js `_lambda_body`), and a `{`
 // starting the next line there is the body. LINE_END is never returned either:
 // it is valid only where a construct that ends at a newline may end
-// (grammar.js `_line_end`; see scan_newline_at).
+// (grammar.js `_line_end`; see scan_newline_at). CLAUSE_START,
+// CLAIM_START and DECL_START are zero width: a word of a formal contract starts
+// here (see scan_contract_word).
 enum TokenType {
   AUTOMATIC_SEMICOLON,
   COMMENT,
@@ -27,6 +30,9 @@ enum TokenType {
   LAMBDA_BODY,
   LINE_END,
   SPACED_LT,
+  CLAUSE_START,
+  CLAIM_START,
+  DECL_START,
 };
 
 void *tree_sitter_pyrope_external_scanner_create() { return NULL; }
@@ -88,6 +94,84 @@ static bool scan_word_tail(TSLexer *lexer, const char *tail) {
   }
   // Whole-word only: a trailing identifier character means this was a name.
   return !is_ident_char(lexer->lookahead);
+}
+
+// The next word is a binary operator (`and`, `or`, `implies`, `in`, `does`,
+// `equals`, `has`, `case`) or `as`, not a name.
+static bool scan_binary_word(TSLexer *lexer) {
+  static const char *const words[] = {"and", "or", "implies", "in", "does", "equals", "has", "case", "as"};
+  char     word[9];
+  unsigned n = 0;
+  while (is_ident_char(lexer->lookahead)) {
+    if (n + 1 < sizeof(word)) {
+      word[n] = (char)lexer->lookahead;
+    }
+    ++n;
+    advance(lexer);
+  }
+  if (n >= sizeof(word)) {
+    return false;
+  }
+  word[n] = '\0';
+  for (unsigned i = 0; i < sizeof(words) / sizeof(words[0]); ++i) {
+    if (strcmp(word, words[i]) == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// At a letter where a formal-contract word may start. CLAUSE_START: a clause of a
+// signature (`requires`, `ensures`, `token`, `serves`, `uses`). CLAIM_START: an
+// `ensures` on a declared name. DECL_START: a `token` or `protocol` statement.
+// The words are ordinary names elsewhere, so the next character decides: a `(`
+// or `[` for a claim, a name after a blank for the others. The token is zero
+// width; the caller has marked the end.
+static bool scan_contract_word(TSLexer *lexer, const bool *valid_symbols) {
+  const bool  clause = valid_symbols[CLAUSE_START];
+  const bool  claim  = valid_symbols[CLAIM_START];
+  const bool  decl   = valid_symbols[DECL_START];
+  const char *tail   = NULL;
+  bool        named  = true;
+  switch (lexer->lookahead) {
+  case 'e':
+    tail  = clause || claim ? "nsures" : NULL;
+    named = false;
+    break;
+  case 'r':
+    tail  = clause ? "equires" : NULL;
+    named = false;
+    break;
+  case 's': tail = clause ? "erves" : NULL; break;
+  case 'u': tail = clause ? "ses" : NULL; break;
+  case 't': tail = clause || decl ? "oken" : NULL; break;
+  case 'p': tail = decl ? "rotocol" : NULL; break;
+  }
+  if (tail == NULL) {
+    return false;
+  }
+  const bool is_protocol = lexer->lookahead == 'p';
+  advance(lexer);
+  if (!scan_word_tail(lexer, tail)) {
+    return false;
+  }
+  const bool blank = lexer->lookahead == ' ' || lexer->lookahead == '\t';
+  while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+    advance(lexer);
+  }
+  if (named) {
+    if (!blank || !(is_ident_char(lexer->lookahead) || lexer->lookahead == '`') || iswdigit(lexer->lookahead)) {
+      return false;
+    }
+    // A binary word operator or a claim's own words cannot follow: `token in x`
+    if (lexer->lookahead >= 'a' && lexer->lookahead <= 'z' && scan_binary_word(lexer)) {
+      return false;
+    }
+  } else if (lexer->lookahead != '(' && lexer->lookahead != '[') {
+    return false;
+  }
+  lexer->result_symbol = is_protocol || !(clause || claim) ? DECL_START : (clause ? CLAUSE_START : CLAIM_START);
+  return true;
 }
 
 // Body of a block comment; the opening `/*` is already consumed. Block
@@ -442,7 +526,9 @@ static bool scan_spaced_lt(TSLexer *lexer) {
 //
 // The same blanks (and comments) followed by a spaced `<` give SPACED_LT where
 // it is valid (`spaced_lt`, see scan_spaced_lt).
-static bool scan_newline_at(TSLexer *lexer, bool line_end, bool spaced_lt) {
+static bool scan_newline_at(TSLexer *lexer, const bool *valid_symbols) {
+  const bool line_end  = valid_symbols[LINE_END];
+  const bool spaced_lt = valid_symbols[SPACED_LT];
   lexer->mark_end(lexer);  // SPACED_LT is zero width; STRING_NEWLINE re-marks
   bool newline = false;
   bool blank   = true;  // called at a blank
@@ -474,6 +560,9 @@ static bool scan_newline_at(TSLexer *lexer, bool line_end, bool spaced_lt) {
   }
   if (spaced_lt && blank && lexer->lookahead == '<') {
     return scan_spaced_lt(lexer);
+  }
+  if ((valid_symbols[CLAUSE_START] || valid_symbols[CLAIM_START] || valid_symbols[DECL_START]) && scan_contract_word(lexer, valid_symbols)) {
+    return true;
   }
   if (!newline || !(lexer->lookahead == '@' || (line_end && (lexer->lookahead == '(' || lexer->lookahead == '[')))) {
     return false;
@@ -542,7 +631,15 @@ bool tree_sitter_pyrope_external_scanner_scan(void *payload, TSLexer *lexer,
     // a newline (see scan_newline_at). At blanks no other external token can
     // start, so a miss falls back to the internal lexer.
     if (!valid_symbols[AUTOMATIC_SEMICOLON] && iswspace(lexer->lookahead)) {
-      return scan_newline_at(lexer, valid_symbols[LINE_END], valid_symbols[SPACED_LT]);
+      return scan_newline_at(lexer, valid_symbols);
+    }
+
+    // A contract word right at its first letter (the start of the file, after a
+    // comment). No other external token is valid with these at a letter.
+    if ((valid_symbols[CLAUSE_START] || valid_symbols[CLAIM_START] || valid_symbols[DECL_START]) &&
+        lexer->lookahead >= 'a' && lexer->lookahead <= 'z') {
+      lexer->mark_end(lexer);
+      return scan_contract_word(lexer, valid_symbols);
     }
 
     // A keyword field name, or the retired `enum(...)`. At a letter the
@@ -564,8 +661,9 @@ bool tree_sitter_pyrope_external_scanner_scan(void *payload, TSLexer *lexer,
   lexer->result_symbol = AUTOMATIC_SEMICOLON;
   lexer->mark_end(lexer);
 
-  const bool spaced_lt = valid_symbols[SPACED_LT] && !recovering;
-  bool       blank     = false;
+  const bool spaced_lt    = valid_symbols[SPACED_LT] && !recovering;
+  const bool clause_start = (valid_symbols[CLAUSE_START] || valid_symbols[CLAIM_START] || valid_symbols[DECL_START]) && !recovering;
+  bool       blank        = false;
   for (;;) {
     if (lexer->lookahead == 0)
       return true;
@@ -580,6 +678,9 @@ bool tree_sitter_pyrope_external_scanner_scan(void *payload, TSLexer *lexer,
     if (lexer->is_at_included_range_start(lexer))
       return true;
     if (!iswspace(lexer->lookahead)) {
+      if (clause_start && blank && scan_contract_word(lexer, valid_symbols)) {
+        return true;
+      }
       // `a < b` (see scan_spaced_lt)
       return spaced_lt && blank && lexer->lookahead == '<' && scan_spaced_lt(lexer);
     }
@@ -597,6 +698,19 @@ bool tree_sitter_pyrope_external_scanner_scan(void *payload, TSLexer *lexer,
   // A line starting with a spaced `<` continues as a comparison.
   if (spaced_lt && blank && lexer->lookahead == '<') {
     return scan_spaced_lt(lexer);
+  }
+
+  if (clause_start && lexer->lookahead >= 'a' && lexer->lookahead <= 'z') {
+    switch (lexer->lookahead) {
+    case 'e':
+    case 'r':
+    case 's':
+    case 'u':
+    case 't':
+      return scan_contract_word(lexer, valid_symbols) || (lexer->result_symbol = AUTOMATIC_SEMICOLON, true);
+    default:
+      break;
+    }
   }
 
   switch (lexer->lookahead) {

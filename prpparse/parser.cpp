@@ -717,6 +717,13 @@ Ast* Parser::parse_statement() {
     }
   }
 
+  if (at_token_declaration()) {
+    Ast* tok = parse_token_declaration();
+    expect_semicolon();
+    return tok;
+  }
+  if (at_protocol()) return parse_protocol();
+
   if (looks_like_lambda()) {
     // Usually a lambda declaration statement (no terminator needed). But a
     // lambda can also be an expression operand (`comb f(){} . foo`,
@@ -973,6 +980,100 @@ Ast* Parser::parse_test() {
 // enable/disable + filter handle (`lhd formal verify --formal 'name.*'`),
 // exactly like a test's. No parameter list: a formal block takes no runtime
 // arguments.
+// `requires`, `ensures`, `token`, `serves`, `uses` and `protocol` are words, not
+// keywords: each is read as one only where no other construct fits, so designs
+// that use them as names keep parsing.
+bool Parser::at_word(const char* word, size_t ahead) const {
+  const Token& t = peek(ahead);
+  return t.kind == Token_kind::ident && t.kw == Keyword::none && t.text == word;
+}
+
+// `token NAME(` or `token NAME::[attrs](`, on one line.
+bool Parser::at_token_declaration() const {
+  return at_word("token") && peek(1).kind == Token_kind::ident && !peek(1).terminator_before
+         && (peek(2).kind == Token_kind::lparen || peek(2).kind == Token_kind::coloncolon);
+}
+
+// `[pub] protocol NAME(` or `[pub] protocol NAME<`.
+bool Parser::at_protocol() const {
+  const size_t k = at_kw(Keyword::kw_pub) ? 1 : 0;
+  return at_word("protocol", k) && peek(k + 1).kind == Token_kind::ident && !peek(k + 1).terminator_before
+         && (peek(k + 2).kind == Token_kind::lparen || peek(k + 2).kind == Token_kind::lt);
+}
+
+bool Parser::at_contract_clause() const {
+  if (at_word("requires") || at_word("ensures"))
+    return peek(1).kind == Token_kind::lparen || peek(1).kind == Token_kind::lbracket;
+  if (at_word("serves") || at_word("uses"))
+    return peek(1).kind == Token_kind::ident && peek(2).kind == Token_kind::assign;
+  return at_token_declaration();
+}
+
+// token_declaration: name, attribute (its clock), argument (points and defaults).
+Ast* Parser::parse_token_declaration() {
+  uint32_t start = cur().start_byte;
+  Ast*     tok   = node(Kind::token_declaration, start);
+  advance();  // token
+  require_plain_name("a token name");
+  tok->add(leaf(Kind::identifier), Field::f_name);
+  if (accept(Token_kind::coloncolon)) tok->add(parse_attribute_sq(), Field::f_attribute);
+  if (!at(Token_kind::lparen)) error("expected-paren", "expected '(' to open the points of the token");
+  in_token_points_ = true;
+  tok->add(parse_arg_tuple(), Field::f_argument);
+  in_token_points_ = false;
+  finish(tok, start);
+  return tok;
+}
+
+// contract_clause: function (`requires`/`ensures`), select (the token), argument.
+Ast* Parser::parse_claim_clause() {
+  uint32_t start  = cur().start_byte;
+  Ast*     clause = node(Kind::contract_clause, start);
+  clause->add(leaf(Kind::identifier), Field::f_function);
+  if (at(Token_kind::lbracket)) clause->add(parse_select(), Field::f_select);
+  if (!at(Token_kind::lparen)) error("expected-paren", "expected '(' to open the claim");
+  clause->add(parse_arg_tuple(), Field::f_argument);
+  finish(clause, start);
+  return clause;
+}
+
+// The clauses of a signature, in the order written, after its output list.
+void Parser::parse_contract_clauses(Ast* parent) {
+  while (at_contract_clause()) {
+    if (at_word("token")) {
+      parent->add(parse_token_declaration(), Field::f_constraint);
+    } else if (at_word("requires") || at_word("ensures")) {
+      parent->add(parse_claim_clause(), Field::f_constraint);
+    } else {
+      uint32_t start = cur().start_byte;
+      Ast*     use   = node(Kind::protocol_clause, start);
+      use->add(leaf(Kind::identifier), Field::f_function);  // serves | uses
+      require_plain_name("a protocol instance name");
+      use->add(leaf(Kind::identifier), Field::f_name);
+      advance();  // '='
+      Ast* value = parse_postfix();
+      if (value->kind != Kind::function_call_expression)
+        error("expected-protocol", "expected a protocol and its points (`serves bus = tl_ul<DW=64>(a, d)`)");
+      use->add(value, Field::f_rvalue);
+      finish(use, start);
+      parent->add(use, Field::f_constraint);
+    }
+  }
+}
+
+Ast* Parser::parse_protocol() {
+  uint32_t start = cur().start_byte;
+  Ast*     p     = node(Kind::protocol_statement, start);
+  if (at_kw(Keyword::kw_pub)) p->add(leaf(Kind::pub_modifier), Field::f_pub);
+  advance();  // protocol
+  require_plain_name("a protocol name");
+  p->add(leaf(Kind::identifier), Field::f_name);
+  p->add(parse_function_definition_decl());
+  if (at(Token_kind::lbrace)) error("protocol-body", "a protocol is a signature: it has clauses and no body");
+  finish(p, start);
+  return p;
+}
+
 Ast* Parser::parse_formal() {
   uint32_t start = cur().start_byte;
   advance();  // formal
@@ -1295,6 +1396,9 @@ Ast* Parser::parse_decl_or_assign_or_expr() {
       finish(w, lv->start_byte);
       lv = w;
     }
+    // `const old ensures(self == rf[addr]) = ...`: claims about the declared value.
+    std::vector<Ast*> claims;
+    while (at_word("ensures") && at_contract_clause()) claims.push_back(parse_claim_clause());
     // An identifier lvalue carrying a type wraps as a typed_identifier (mirrors
     // the grammar); an untyped identifier lvalue stays bare (tree-sitter parity).
     Ast* ti = lv;
@@ -1309,6 +1413,7 @@ Ast* Parser::parse_decl_or_assign_or_expr() {
     if (at_assignment_operator()) {
       require_lvalue(ti);  // `mut f(x) = 3`
       Ast* a = finish_assignment(start, overflow, decl, ti, tc);
+      for (Ast* c : claims) a->add(c, Field::f_constraint);
       expect_semicolon();
       return a;
     }
@@ -1332,6 +1437,7 @@ Ast* Parser::parse_decl_or_assign_or_expr() {
       ti = w;
     }
     d->add(ti, Field::f_lvalue);
+    for (Ast* c : claims) d->add(c, Field::f_constraint);
     expect_semicolon();
     finish(d, start);
     return d;
@@ -1475,6 +1581,7 @@ Ast* Parser::parse_function_definition_decl() {
       fdd->add(parse_typed_identifier(/*allow_default=*/false, "an output name"), Field::f_output);
     }
   }
+  parse_contract_clauses(fdd);
   finish(fdd, start);
   return fdd;
 }
@@ -1861,6 +1968,7 @@ Ast* Parser::try_generic_call(Ast* fn) {
   // An empty list (`mk<>(x)`, `mk<,>(x)`) is no generic call (grammar.js
   // generic_type_list is listseq1): `<` stays a comparison, which then fails.
   if (ok && !list->kids.empty() && at(Token_kind::gt) && peek(1).kind == Token_kind::lparen) {
+    finish(list, list->start_byte);  // before the arguments
     advance();  // '>'
     // The argument tuple is still part of the guess: `a < b > (c:d)` is no call
     // (a typed item is no argument) but a comparison whose right operand is a
@@ -1877,7 +1985,6 @@ Ast* Parser::try_generic_call(Ast* fn) {
     Ast* call = node(Kind::function_call_expression, fn->start_byte);
     fn->field = Field::f_function;
     call->add(fn);
-    finish(list, list->start_byte);
     call->add(list, Field::f_generic);
     call->add(args, Field::f_argument);
     finish(call, fn->start_byte);
@@ -1889,6 +1996,13 @@ Ast* Parser::try_generic_call(Ast* fn) {
 }
 
 Ast* Parser::parse_atom(bool name_ctx) {
+  // `pair=stage`: inside the points of a token the word names a rule.
+  if (in_token_points_ && at_kw(Keyword::kw_stage) && !at_field_word()
+      && (peek(1).kind == Token_kind::comma || peek(1).kind == Token_kind::rparen)) {
+    Ast* rule = arena_.make(Kind::identifier, cur().start_byte, cur().end_byte);
+    advance();
+    return rule;
+  }
   const Token& t = cur();
   if (t.kind == Token_kind::lparen) return parse_paren();
   if (t.kind == Token_kind::lbracket) return parse_tuple_sq();

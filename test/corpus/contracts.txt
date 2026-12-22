@@ -1,0 +1,272 @@
+================================================================================
+Contract clauses of a signature
+================================================================================
+
+mod m(a:Bool) -> (o:Bool@[0])
+  requires(a, "always")
+  ensures[t](o == a)
+  serves b = p<W=3>(a, d=(valid=a))
+{
+  o = a
+}
+
+--------------------------------------------------------------------------------
+
+(description
+  (lambda
+    (mod_lambda)
+    (identifier)
+    (function_definition_decl
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (bool_type))))
+      (arg_list
+        (typed_identifier
+          (identifier)
+          (type_cast
+            (bool_type)
+            (timing_slot
+              (constant
+                (integer_literal))))))
+      (contract_clause
+        (identifier)
+        (arg_tuple
+          (identifier)
+          (constant
+            (interpolated_string_literal))))
+      (contract_clause
+        (identifier)
+        (select
+          (identifier))
+        (arg_tuple
+          (expression_item
+            (identifier)
+            (binary_compare_op
+              (op_eq))
+            (identifier))))
+      (protocol_clause
+        (identifier)
+        (identifier)
+        (function_call_expression
+          (identifier)
+          (generic_type_list
+            (arg_assignment
+              (identifier)
+              (expression_type
+                (constant
+                  (integer_literal)))))
+          (arg_tuple
+            (identifier)
+            (arg_assignment
+              (identifier)
+              (tuple
+                (assignment
+                  (identifier)
+                  (assignment_operator
+                    (assign))
+                  (identifier))))))))
+    (scope_statement
+      (assignment
+        (identifier)
+        (assignment_operator
+          (assign))
+        (identifier)))))
+
+================================================================================
+Token declaration
+================================================================================
+
+token t::[clock_pin=k](
+  s0 = (valid=a),
+  s1 = (drop=b),
+  pair = stage,
+)
+
+--------------------------------------------------------------------------------
+
+(description
+  (token_declaration
+    (identifier)
+    (attribute_sq
+      (attribute_assignment
+        (identifier)
+        (identifier)))
+    (arg_tuple
+      (arg_assignment
+        (identifier)
+        (tuple
+          (assignment
+            (identifier)
+            (assignment_operator
+              (assign))
+            (identifier))))
+      (arg_assignment
+        (identifier)
+        (tuple
+          (assignment
+            (identifier)
+            (assignment_operator
+              (assign))
+            (identifier))))
+      (arg_assignment
+        (identifier)
+        (identifier)))))
+
+================================================================================
+Claim on a declaration, and a home
+================================================================================
+
+reg x:Bool@[t.s1]:[ordering="old"] = nil
+const y@[t.s1]
+  ensures[t](self == x) = x
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (reg_decl))
+    (typed_identifier
+      (identifier)
+      (type_cast
+        (bool_type)
+        (timing_slot
+          (dot_expression
+            (identifier)
+            (identifier)))
+        (attribute_sq
+          (attribute_assignment
+            (identifier)
+            (constant
+              (interpolated_string_literal))))))
+    (assignment_operator
+      (assign))
+    (identifier))
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (timed_identifier
+      (identifier)
+      (timing_slot
+        (dot_expression
+          (identifier)
+          (identifier))))
+    (contract_clause
+      (identifier)
+      (select
+        (identifier))
+      (arg_tuple
+        (expression_item
+          (identifier)
+          (binary_compare_op
+            (op_eq))
+          (identifier))))
+    (assignment_operator
+      (assign))
+    (identifier)))
+
+================================================================================
+Protocol statement
+================================================================================
+
+pub protocol p<W>(a) -> (d)
+  token tx(req=(port=a), resp=(port=d), pair=tag)
+
+--------------------------------------------------------------------------------
+
+(description
+  (protocol_statement
+    (pub_modifier)
+    (identifier)
+    (function_definition_decl
+      (typed_identifier_list
+        (typed_identifier
+          (identifier)))
+      (arg_list
+        (typed_identifier
+          (identifier)))
+      (arg_list
+        (typed_identifier
+          (identifier)))
+      (token_declaration
+        (identifier)
+        (arg_tuple
+          (arg_assignment
+            (identifier)
+            (tuple
+              (assignment
+                (identifier)
+                (assignment_operator
+                  (assign))
+                (identifier))))
+          (arg_assignment
+            (identifier)
+            (tuple
+              (assignment
+                (identifier)
+                (assignment_operator
+                  (assign))
+                (identifier))))
+          (arg_assignment
+            (identifier)
+            (identifier)))))))
+
+================================================================================
+The contract words stay ordinary names
+================================================================================
+
+const token = ensures + requires
+serves = uses
+token(protocol)
+requires = 3
+ensures(a)
+
+--------------------------------------------------------------------------------
+
+(description
+  (assignment
+    (var_or_let_or_reg
+      (const_decl))
+    (identifier)
+    (assignment_operator
+      (assign))
+    (expression_item
+      (identifier)
+      (binary_other_op
+        (op_add))
+      (identifier)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (identifier))
+  (function_call_expression
+    (identifier)
+    (arg_tuple
+      (identifier)))
+  (assignment
+    (identifier)
+    (assignment_operator
+      (assign))
+    (constant
+      (integer_literal)))
+  (function_call_expression
+    (identifier)
+    (arg_tuple
+      (identifier))))
+
+================================================================================
+A claim needs its parentheses
+:error
+================================================================================
+
+mod m(a:Bool) -> (o:Bool)
+  ensures a
+{
+}
+
+--------------------------------------------------------------------------------
+
+

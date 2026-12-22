@@ -787,6 +787,17 @@ class ModeTest(unittest.TestCase):
                 result = subprocess.run([str(FMT), str(path)], capture_output=True, text=True)
                 self.assertNotEqual(result.returncode, 0, result.stdout)
 
+    def test_formal_contracts(self):
+        # Each clause has its own line, the body starts below them, and the
+        # points of a token (and their fields) keep the source order.
+        src = ('mod m(a:Bool) -> (o:Bool) requires(a,"x") token t(s0=(valid=a,drop=a),s1=(),pair=stage) ensures[t](o==a) {\n'
+               'const y@[t.s1] ensures[t](self==a) = a\n o = a\n}\n')
+        expected = ('mod m(a:Bool) -> (o:Bool)\n  requires(a, "x")\n  token t(\n    s0=(valid=a, drop=a),\n    s1=(),\n    pair=stage,\n  )\n'
+                    '  ensures[t](o == a)\n{\n  const y@[t.s1]\n    ensures[t](self == a)\n    = a\n  o = a\n}\n')
+        out = self.fmt(src, 'ai')
+        self.assertEqual(out, expected)
+        self.assertEqual(self.fmt(out, 'ai'), out)
+
     def test_backticked_keywords_match_the_grammar_and_lexer(self):
         # Every keyword of grammar.js and of prpparse's lexer keeps its
         # backticks (a bare keyword would not lex as a name).
@@ -806,6 +817,8 @@ class ModeTest(unittest.TestCase):
         words |= set(re.findall(r'^PRP_KEYWORD\((\w+)\)', (root / 'prpparse' / 'prp_keywords.def').read_text(), re.M))
         self.assertIn('in', words)
         words |= {'nil'}
+        # Words of a formal contract are names except where a clause starts.
+        words -= {'requires', 'ensures', 'token', 'serves', 'uses', 'protocol'}
         # Reserved-word matching is CASE-SENSITIVE: only the exact spelling
         # keeps its backticks; every other case variant is an ordinary name.
         type_word = re.compile(r'(?:[US][0-9]+|Unsigned|Signed|Bool|String|Clock|Reset)')

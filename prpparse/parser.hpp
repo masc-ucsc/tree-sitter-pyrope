@@ -241,6 +241,16 @@ private:
   Ast* parse_step_statement();
   Ast* parse_test();
   Ast* parse_formal();
+  // Formal contracts: clauses, tokens and protocols.
+  bool at_word(const char* word, size_t ahead = 0) const;
+  bool at_token_declaration() const;
+  bool at_protocol() const;
+  bool at_contract_clause() const;
+  Ast* parse_token_declaration();
+  Ast* parse_claim_clause();
+  void parse_contract_clauses(Ast* parent);
+  Ast* parse_protocol();
+  bool in_token_points_ = false;  // `stage` is a rule name there
   Ast* parse_type_statement();
   Ast* parse_impl();
   Ast* parse_enum_assignment();

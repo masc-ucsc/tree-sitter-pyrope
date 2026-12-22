@@ -1286,3 +1286,30 @@ TEST(Parser, FluidLambdaHeader) {
     EXPECT_NE(sexp(src).find("fluid_decl"), std::string::npos) << src;
   }
 }
+
+// Formal contracts (docs/pyrope/16-formal_contracts.md): clauses between a
+// signature and its body, `token` declarations, homes, claims on a declared
+// name and `protocol`. Mirrors test/corpus/contracts.txt.
+TEST(Parser, FormalContracts) {
+  const std::string sig = "mod m(a:Bool) -> (o:Bool)\n  requires(a, \"x\")\n  ensures[t](o == a)\n  serves b = p<W=3>(a, d=a)\n{\n  o = a\n}\n";
+  EXPECT_TRUE(parses(sig));
+  EXPECT_EQ(count(sexp(sig), "contract_clause"), 2u);
+  EXPECT_NE(sexp(sig).find("protocol_clause"), std::string::npos);
+  EXPECT_NE(sexp("token t(s0=(valid=a), s1=(drop=b), pair=stage)\n").find("token_declaration"), std::string::npos);
+  EXPECT_NE(sexp("const y@[t.s1]\n  ensures[t](self == x) = x\n").find("contract_clause"), std::string::npos);
+  EXPECT_TRUE(parses("reg x:Bool@[t.s1]:[ordering=\"old\"] = nil\n"));
+  EXPECT_NE(sexp("pub protocol p<W>(a) -> (d)\n  token tx(req=(port=a), resp=(port=d), pair=tag)\n").find("protocol_statement"),
+            std::string::npos);
+  EXPECT_FALSE(parses("mod m(a:Bool) -> (o:Bool)\n  ensures a\n{\n}\n"));
+}
+
+// The contract words are ordinary names everywhere else.
+TEST(Parser, ContractWordsAreNames) {
+  for (const char* src : {"const token = ensures + requires\n", "serves = uses\n", "token(protocol)\n", "requires = 3\n",
+                          "ensures(a)\n", "mut protocol:U8 = 0\n", "token.x = 1\n", "protocol(a)\n"}) {
+    EXPECT_TRUE(parses(src)) << src;
+    EXPECT_EQ(sexp(src).find("_clause"), std::string::npos) << src;
+    EXPECT_EQ(sexp(src).find("token_declaration"), std::string::npos) << src;
+    EXPECT_EQ(sexp(src).find("protocol_statement"), std::string::npos) << src;
+  }
+}

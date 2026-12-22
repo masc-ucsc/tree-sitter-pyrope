@@ -130,6 +130,8 @@ enum class Grouping {
 static TSNode redundant_grouping(TSNode node, Grouping where, std::string_view src = {});
 // While > 0, no grouping parentheses drop (see generic_hazard in print_list).
 static thread_local int keep_grouping = 0;
+// While > 0, inside the points of a `token` declaration (see print_list).
+static thread_local int in_token_points = 0;
 // Set for the fallback pass when a first pass changed how the output parses
 // (see prpfmt_format_string_mode): no parentheses drop and no list sorts.
 static thread_local bool conservative_pass = false;
@@ -951,6 +953,12 @@ bool print__statement(TSNode node, PrpfmtState &st, TSNode prev_node, bool is_in
     case sym_formal_statement:
       print_formal_statement(node, st);
       break;
+    case sym_token_declaration:
+      print_contract(node, st);
+      break;
+    case sym_protocol_statement:
+      print_protocol_statement(node, st);
+      break;
     case sym_tick_statement:
       print_tick_statement(node, st);
       break;
@@ -1330,6 +1338,7 @@ static bool is_statement_symbol(TSSymbol symbol) {
     case sym_for_statement: case sym_while_statement: case sym_loop_statement: case sym_enum_assignment:
     case sym_type_statement: case sym_import_statement: case sym_step_statement: case sym_tick_statement:
     case sym_test_statement: case sym_formal_statement: case sym_impl_statement: case anon_sym_wrap:
+    case sym_token_declaration: case sym_protocol_statement:
     case anon_sym_sat: case sym_try_statement:
       return true;
     default:
@@ -1759,7 +1768,10 @@ static void print_list(TSNode node, PrpfmtState &st, ListStyle style,
   // y=c > d + 1)` and still reads as two comparisons.
   bool generic_hazard = style == ListStyle::Generics &&
                         (has_angle_compare(node, st, true) || has_angle_compare(node, st, false));
-  bool sort = entries.size() > 1 && !extra_comments && !has_recursive_comment(node, st) && !generic_hazard &&
+  // The points of a token, and the fields of each, stay in source order; the
+  // points go one per line.
+  const bool token_points = list_symbol == sym_arg_tuple && grammar_symbol_of(parent_of(node, st)) == sym_token_declaration;
+  bool sort = entries.size() > 1 && !in_token_points && !token_points && !extra_comments && !has_recursive_comment(node, st) && !generic_hazard &&
               !conservative_pass &&
               (style == ListStyle::Tuple || style == ListStyle::Attributes || params ||
                (style == ListStyle::Generics && list_symbol == sym_generic_type_list));
@@ -1820,8 +1832,9 @@ static void print_list(TSNode node, PrpfmtState &st, ListStyle style,
                    (symbol == sym_lambda && !ts_node_is_null(ts_node_child_by_field_name(child, "code", 4))) ||
                    (symbol == sym_scope_statement ? scope_must_break(child, st) : holds_vertical_layout(child, st));
   }
+  if (token_points) ++in_token_points;
   if (generic_hazard) ++keep_grouping;
-  emit_group_start(st, comments || block_member, false);
+  emit_group_start(st, comments || block_member || token_points, false);
   st.buffer.back().list = true;
   if (style == ListStyle::Generics) st.buffer.back().yield_next = true;
   emit_anchor_off(st);
@@ -1894,6 +1907,7 @@ static void print_list(TSNode node, PrpfmtState &st, ListStyle style,
   emit_token(st, close);
   emit_group_end(st);
   if (generic_hazard) --keep_grouping;
+  if (token_points) --in_token_points;
 }
 
 // `((e))`: the outer parentheses have no comma, so they only group the inner
@@ -3044,6 +3058,17 @@ void print_assignment(TSNode node, PrpfmtState &st, SpacingConfig spacing) {
       case sym_type_cast:
         print_type_cast(child, st);
         break;
+      case sym__declaration_claim:
+      case sym_contract_clause:
+        comment_continuation(child, st, continuation, false);
+        if (!continuation) {
+          emit_indent_inc(st);
+          continuation = true;
+        }
+        emit_force_break(st);
+        print_contract(child, st);
+        emit_force_break(st);
+        break;
       case sym_assignment_operator:
         {
           std::string_view op_text = get_node_text(child, st.source_code);
@@ -3370,6 +3395,7 @@ void print_step_statement(TSNode node, PrpfmtState &st) {
 
 // Format a lambda expression, managing function types (comb/mod/pipe), names, and headers
 void print_lambda(TSNode node, PrpfmtState &st) {
+  bool has_clauses = false;
   emit_group_start(st, false, false);
   uint32_t child_count = ts_node_child_count(node);
 
@@ -3406,9 +3432,14 @@ void print_lambda(TSNode node, PrpfmtState &st) {
         break;
       case sym_function_definition_decl:
         print_function_definition_decl(child, st);
+        has_clauses = !ts_node_is_null(ts_node_child_by_field_name(child, "constraint", 10));
         break;
       case sym_scope_statement:
-        emit_space(st);
+        if (has_clauses) {
+          emit_force_break(st);  // the body starts below the clauses
+        } else {
+          emit_space(st);
+        }
         print_scope_statement(child, st, false);
         break;
       case sym_comment:
@@ -3475,6 +3506,82 @@ void print_fluid_lambda(TSNode node, PrpfmtState &st) {
   end_comment_continuation(st, open);
 }
 
+// The clauses of a formal contract:
+//   requires[t](claim, "label"), ensures[t](claim, "label")
+//   token name::[attributes](point=(...), pair=order)
+//   serves name = protocol<...>(...), uses name = protocol<...>(...)
+void print_contract(TSNode node, PrpfmtState &st) {
+  emit_group_start(st, false, false);
+  const uint32_t child_count = ts_node_child_count(node);
+  for (uint32_t i = 0; i < child_count; i++) {
+    TSNode child = ts_node_child(node, i);
+    const char *field = ts_node_field_name_for_child(node, i);
+    switch (grammar_symbol_of(child)) {
+      case sym_select:
+        print_select(child, st);
+        break;
+      case sym_attribute_sq:
+        print_attribute_sq(child, st);
+        break;
+      case sym_arg_tuple:
+        print_tuple(child, st);
+        break;
+      case sym_function_call_expression:
+        print_function_call_expression(child, st);
+        break;
+      case sym_comment:
+        print_comment(child, st, false);
+        break;
+      case anon_sym_EQ:
+        emit_space(st);
+        emit_token(st, "=");
+        emit_space(st);
+        break;
+      default:
+        if (field != nullptr && std::string_view(field) == "name") {
+          print_identifier(child, st);
+          break;
+        }
+        emit_node_text(child, st);  // the clause word
+        if (grammar_symbol_of(node) != sym_contract_clause && grammar_symbol_of(node) != sym__declaration_claim &&
+            !std::string_view("::").starts_with(get_node_text(child, st.source_code))) {
+          emit_space(st);
+        }
+        break;
+    }
+  }
+  emit_group_end(st);
+}
+
+// `[pub] protocol name<...>(...) -> (...)` and its clauses.
+void print_protocol_statement(TSNode node, PrpfmtState &st) {
+  emit_group_start(st, false, false);
+  const uint32_t child_count = ts_node_child_count(node);
+  for (uint32_t i = 0; i < child_count; i++) {
+    TSNode child = ts_node_child(node, i);
+    switch (grammar_symbol_of(child)) {
+      case sym_identifier:
+        print_identifier(child, st);
+        break;
+      case sym_function_definition_decl:
+        print_function_definition_decl(child, st);
+        break;
+      case sym_comment:
+        print_comment(child, st, false);
+        break;
+      case anon_sym_pub:
+        emit_token(st, "pub");
+        emit_space(st);
+        break;
+      default:
+        emit_node_text(child, st);  // protocol
+        emit_space(st);
+        break;
+    }
+  }
+  emit_group_end(st);
+}
+
 void print_function_definition_decl(TSNode node, PrpfmtState &st) {
   emit_group_start(st, false, false);
   uint32_t child_count = ts_node_child_count(node);
@@ -3518,6 +3625,17 @@ void print_function_definition_decl(TSNode node, PrpfmtState &st) {
         break;
       case sym_typed_identifier:
         print_typed_identifier(child, st);
+        break;
+      case sym_contract_clause:
+      case sym_token_declaration:
+      case sym_protocol_clause:
+        // Each clause has its own line, one indent deeper than the lambda.
+        if (!continuation_indent) {
+          emit_indent_inc(st);
+          continuation_indent = true;
+        }
+        emit_force_break(st);
+        print_contract(child, st);
         break;
       case sym_comment:
         // An own-line comment before `-> (...)` continues the header, and so

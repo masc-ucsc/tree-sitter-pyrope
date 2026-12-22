@@ -285,7 +285,10 @@ module.exports = grammar({
   // follow, so src/scanner.c inserts no automatic semicolon before a `{` that
   // starts the next line there (`comb f() -> (c)` newline `{ c = 1 }` is one
   // lambda with its body, as in prpparse).
-  , externals: $ => [$._automatic_semicolon, $.comment, $._string_content, $._field_word, $._string_newline, $._never, $._enum_call, $._tuple_lambda_end, $._lambda_body, $._line_end, $._spaced_lt]
+  // `_clause_start` / `_claim_start` are zero width: the scanner returns them
+  // before a clause of a signature (`requires`, `ensures`, `token`, `serves`,
+  // `uses`), or an `ensures` on a declared name, on the same line or a later one.
+  , externals: $ => [$._automatic_semicolon, $.comment, $._string_content, $._field_word, $._string_newline, $._never, $._enum_call, $._tuple_lambda_end, $._lambda_body, $._line_end, $._spaced_lt, $._clause_start, $._claim_start, $._decl_start]
   , conflicts: $ => [
     [$._complex_identifier, $.typed_identifier]
     // `x:Foo(…)` — the call parens are ambiguous between a type-position
@@ -329,6 +332,11 @@ module.exports = grammar({
     , [$._binding_slot_name, $._binding_typed_identifier]
     , [$._lvalue_target, $._complex_identifier, $._binding_typed_identifier, $._binding_typed_name]
     , [$._lvalue_target, $._binding_typed_name]
+    , [$._suffix_head, $.protocol_clause]
+    // `const x ensures(…)`: the claim comes before the `=` that tells them apart
+    , [$._lvalue_target, $._binding_typed_identifier]
+    , [$.timed_identifier, $._binding_typed_identifier]
+    , [$._binding_typed_name, $._binding_typed_identifier]
     , [$._lvalue_target, $._binding_typed_identifier, $._binding_typed_name]
     , [$._lvalue_target, $._complex_identifier, $.typed_identifier, $.typed_field, $._binding_typed_identifier]
     , [$._lvalue_target, $._complex_identifier, $.typed_identifier, $.typed_field]
@@ -460,6 +468,8 @@ module.exports = grammar({
       // Verification Only
       , $.test_statement
       , $.formal_statement
+      , seq($._decl_start, $.token_declaration, $._semicolon)
+      , $.protocol_statement
       , $.tick_statement
       , $.step_statement
       , $.type_statement
@@ -486,6 +496,7 @@ module.exports = grammar({
         seq('(', field('lvalue', $.typed_identifier_list), ')')
         , field('lvalue', alias($._binding_typed_identifier, $.typed_identifier))
       )
+      , repeat(seq($._claim_start, field('constraint', alias($._declaration_claim, $.contract_clause))))
       , $._semicolon
     )
     , import_statement: $ => seq(
@@ -847,6 +858,7 @@ module.exports = grammar({
               , field('type', optional($.type_cast))
             )
           )
+          , repeat(seq($._claim_start, field('constraint', alias($._declaration_claim, $.contract_clause))))
         )
         , choice(
           field('lvalue', $.typed_identifier)
@@ -979,7 +991,7 @@ module.exports = grammar({
     // through `$.identifier` directly lets the lexer accept those keywords
     // here as plain identifiers.
     , attribute_list: $ => seq('[', field('name', $.identifier), ']')
-    , function_definition_decl: $ => seq(
+    , function_definition_decl: $ => prec.right(seq(
       field('generic', optseq('<', alias($.generic_identifier_list, $.typed_identifier_list), '>'))
       , field('pipe_config', optional($._attr_prefix))
       , field('input', alias($._binding_arg_list, $.arg_list))
@@ -988,6 +1000,40 @@ module.exports = grammar({
         , field('type', $.type_cast)
         , alias($._binding_typed_identifier, $.typed_identifier)
       )))
+      , repeat(seq($._clause_start, field('constraint', $._signature_clause)))
+    ))
+    // Formal contracts. `requires`, `ensures`, `token`, `serves`, `uses` and
+    // `protocol` stay ordinary names elsewhere. Mirrors prpparse
+    // parse_contract_clauses / parse_token_declaration / parse_protocol.
+    , _signature_clause: $ => choice($.contract_clause, $.token_declaration, $.protocol_clause)
+    , contract_clause: $ => seq(
+      field('function', alias(choice('requires', 'ensures'), $.identifier))
+      , field('select', optional($.select))
+      , field('argument', $.arg_tuple)
+    )
+    , _declaration_claim: $ => seq(
+      field('function', alias('ensures', $.identifier))
+      , field('select', optional($.select))
+      , field('argument', $.arg_tuple)
+    )
+    , token_declaration: $ => seq(
+      'token'
+      , field('name', reserved('binding', $.identifier))
+      , optional(seq('::', field('attribute', $.attribute_sq)))
+      , field('argument', $.arg_tuple)
+    )
+    , protocol_clause: $ => seq(
+      field('function', alias(choice('serves', 'uses'), $.identifier))
+      , field('name', reserved('binding', $.identifier))
+      , '='
+      , field('rvalue', $.function_call_expression)
+    )
+    , protocol_statement: $ => seq(
+      field('pub', optional(alias('pub', $.pub_modifier)))
+      , $._decl_start
+      , 'protocol'
+      , field('name', reserved('binding', $.identifier))
+      , $.function_definition_decl
     )
     // `enum(...)` as an expression or a type: always a syntax error (see
     // `_enum_call` in externals).

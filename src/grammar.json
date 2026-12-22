@@ -149,6 +149,27 @@
             "name": "formal_statement"
           },
           {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_decl_start"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "token_declaration"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_semicolon"
+              }
+            ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "protocol_statement"
+          },
+          {
             "type": "SYMBOL",
             "name": "tick_statement"
           },
@@ -301,6 +322,31 @@
               }
             }
           ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_claim_start"
+              },
+              {
+                "type": "FIELD",
+                "name": "constraint",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_declaration_claim"
+                  },
+                  "named": true,
+                  "value": "contract_clause"
+                }
+              }
+            ]
+          }
         },
         {
           "type": "SYMBOL",
@@ -2419,6 +2465,31 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_claim_start"
+                      },
+                      {
+                        "type": "FIELD",
+                        "name": "constraint",
+                        "content": {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_declaration_claim"
+                          },
+                          "named": true,
+                          "value": "contract_clause"
+                        }
+                      }
+                    ]
+                  }
                 }
               ]
             },
@@ -3164,51 +3235,200 @@
       ]
     },
     "function_definition_decl": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "generic",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "<"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "generic_identifier_list"
+                      },
+                      "named": true,
+                      "value": "typed_identifier_list"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": ">"
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "pipe_config",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_attr_prefix"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "input",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_binding_arg_list"
+              },
+              "named": true,
+              "value": "arg_list"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "output",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "->"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_binding_arg_list"
+                          },
+                          "named": true,
+                          "value": "arg_list"
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "type",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "type_cast"
+                          }
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_binding_typed_identifier"
+                          },
+                          "named": true,
+                          "value": "typed_identifier"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_clause_start"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "constraint",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_signature_clause"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "_signature_clause": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "contract_clause"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "token_declaration"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "protocol_clause"
+        }
+      ]
+    },
+    "contract_clause": {
       "type": "SEQ",
       "members": [
         {
           "type": "FIELD",
-          "name": "generic",
+          "name": "function",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "<"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "generic_identifier_list"
-                    },
-                    "named": true,
-                    "value": "typed_identifier_list"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": ">"
-                  }
-                ]
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
+            "type": "ALIAS",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "requires"
+                },
+                {
+                  "type": "STRING",
+                  "value": "ensures"
+                }
+              ]
+            },
+            "named": true,
+            "value": "identifier"
           }
         },
         {
           "type": "FIELD",
-          "name": "pipe_config",
+          "name": "select",
           "content": {
             "type": "CHOICE",
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_attr_prefix"
+                "name": "select"
               },
               {
                 "type": "BLANK"
@@ -3218,68 +3438,208 @@
         },
         {
           "type": "FIELD",
-          "name": "input",
+          "name": "argument",
+          "content": {
+            "type": "SYMBOL",
+            "name": "arg_tuple"
+          }
+        }
+      ]
+    },
+    "_declaration_claim": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "function",
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "SYMBOL",
-              "name": "_binding_arg_list"
+              "type": "STRING",
+              "value": "ensures"
             },
             "named": true,
-            "value": "arg_list"
+            "value": "identifier"
           }
         },
         {
           "type": "FIELD",
-          "name": "output",
+          "name": "select",
           "content": {
             "type": "CHOICE",
             "members": [
               {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "->"
-                  },
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_binding_arg_list"
-                        },
-                        "named": true,
-                        "value": "arg_list"
-                      },
-                      {
-                        "type": "FIELD",
-                        "name": "type",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "type_cast"
-                        }
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_binding_typed_identifier"
-                        },
-                        "named": true,
-                        "value": "typed_identifier"
-                      }
-                    ]
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "select"
               },
               {
                 "type": "BLANK"
               }
             ]
           }
+        },
+        {
+          "type": "FIELD",
+          "name": "argument",
+          "content": {
+            "type": "SYMBOL",
+            "name": "arg_tuple"
+          }
+        }
+      ]
+    },
+    "token_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "token"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "RESERVED",
+            "content": {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            "context_name": "binding"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "::"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "attribute",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "attribute_sq"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "argument",
+          "content": {
+            "type": "SYMBOL",
+            "name": "arg_tuple"
+          }
+        }
+      ]
+    },
+    "protocol_clause": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "function",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "serves"
+                },
+                {
+                  "type": "STRING",
+                  "value": "uses"
+                }
+              ]
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "RESERVED",
+            "content": {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            "context_name": "binding"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "="
+        },
+        {
+          "type": "FIELD",
+          "name": "rvalue",
+          "content": {
+            "type": "SYMBOL",
+            "name": "function_call_expression"
+          }
+        }
+      ]
+    },
+    "protocol_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "pub",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "pub"
+                },
+                "named": true,
+                "value": "pub_modifier"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_decl_start"
+        },
+        {
+          "type": "STRING",
+          "value": "protocol"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "RESERVED",
+            "content": {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            "context_name": "binding"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "function_definition_decl"
         }
       ]
     },
@@ -7774,6 +8134,22 @@
       "_binding_typed_name"
     ],
     [
+      "_suffix_head",
+      "protocol_clause"
+    ],
+    [
+      "_lvalue_target",
+      "_binding_typed_identifier"
+    ],
+    [
+      "timed_identifier",
+      "_binding_typed_identifier"
+    ],
+    [
+      "_binding_typed_name",
+      "_binding_typed_identifier"
+    ],
+    [
       "_lvalue_target",
       "_binding_typed_identifier",
       "_binding_typed_name"
@@ -8041,6 +8417,18 @@
     {
       "type": "SYMBOL",
       "name": "_spaced_lt"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_clause_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_claim_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_decl_start"
     }
   ],
   "inline": [],
